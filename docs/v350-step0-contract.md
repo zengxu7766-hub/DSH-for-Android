@@ -1,11 +1,11 @@
 # v3.5.0 Step 0 契约（Lead 锁定，Worker 只读不改）
 
 本文件是 6 路 Worker 的**共同前提**。任何 Worker 都不要修改本文件，也不要修改
-`ext-api/src/main/java/me/bmax/apatch/dsh/ext/seam/AdminSeam.kt` —— 那是锁定的接口。
+`ext-api/src/main/java/io/dshandroid/dsh/ext/seam/AdminSeam.kt` —— 那是锁定的接口。
 
 ## 一、`AdminSeam`（已落地）
 
-文件：`ext-api/src/main/java/me/bmax/apatch/dsh/ext/seam/AdminSeam.kt`
+文件：`ext-api/src/main/java/io/dshandroid/dsh/ext/seam/AdminSeam.kt`
 接入：`SeamProvider.admin: AdminSeam?`（可空，宿主未就绪时为 null）
 
 类型：

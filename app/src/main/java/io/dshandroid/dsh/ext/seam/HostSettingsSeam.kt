@@ -113,7 +113,7 @@ internal class HostSettingsSeam(private val ctx: Context) : SettingsSeam {
         // 写在这里而不是抄进契约，是因为它们属于宿主内部实现细节。
         const val KEY_AUTOSTART = "dsh_autostart"
         const val KEY_THEME_MODE = "theme_mode"
-        // 宿主真实键（app/src/main/java/me/bmax/apatch/ui/theme/Theme.kt）。
+        // 宿主真实键（app/src/main/java/io/dshandroid/ui/theme/Theme.kt）。
         // 我原来写的是 "dynamic_color"，全仓不存在 —— 写进一个没人读的键，
         // 表现为「扩展里改了取色开关，主题毫无变化，且不报错」。
         const val KEY_DYNAMIC_COLOR = "use_system_color_theme"

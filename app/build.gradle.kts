@@ -491,7 +491,7 @@ val buildDisplayServerJar = tasks.register<BuildDisplayServerJar>("buildDisplayS
     // 三个 Binder 协议类已迁 :ext-display（Checkpoint 3）：App 侧与 displayserver 侧
     // 必须逐字一致（DESCRIPTOR 字符串），所以两边都从 :ext-display 取同一份源码。
     sharedSources.from(
-        fileTree("../ext-display/src/main/java/me/bmax/apatch/display") {
+        fileTree("../ext-display/src/main/java/io/dshandroid/display") {
             include("IDisplayService.java", "IDisplayVideoSink.java", "DisplayBinderContainer.java")
         },
     )

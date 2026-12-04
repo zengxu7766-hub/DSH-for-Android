@@ -35,7 +35,7 @@ WebView 运行在应用自己的进程里，那个 socket 属于本应用 UID。
 
 ## 现成先例
 
-`app/src/main/java/me/bmax/apatch/dsh/DshFsBridge.kt` 已经做过完全同构的事：
+`app/src/main/java/io/dshandroid/dsh/DshFsBridge.kt` 已经做过完全同构的事：
 
 ```kotlin
 ServerSocket().apply {

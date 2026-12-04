@@ -81,7 +81,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # 扩展 API 必须**原样保留**：这是本仓库唯一被「外部编译产物」引用的包。
 #
-# 扩展是独立编译的 DEX，里面的引用写死了 `Lme/bmax/apatch/dsh/ext/DshExtension;` 这类名字。
+# 扩展是独立编译的 DEX，里面的引用写死了 `Lio/dshandroid/dsh/ext/DshExtension;` 这类名字。
 # release 构建开了 isMinifyEnabled（beta 通道就是 release 变体），R8 会把整个包改名、
 # 还会因为 -repackageclasses / -allowaccessmodification 把它们挪到别的包里。
 # 一旦改名，ART 在链接扩展类时就找不到父类型 —— 表现是「Didn't find class <扩展入口类>」，

@@ -91,7 +91,7 @@ class WorkflowSamplesVersionTest {
 
     /** 找到 `DshRuntimeScripts.kt`。找不到就抛 —— 静默跳过会让这条测试形同虚设。 */
     private fun findRuntimeScripts(): String {
-        val rel = "app/src/main/java/me/bmax/apatch/dsh/DshRuntimeScripts.kt"
+        val rel = "app/src/main/java/io/dshandroid/dsh/DshRuntimeScripts.kt"
         // 测试的工作目录是模块目录（ext-workflow/），要往上找到仓库根
         var dir: java.io.File? = java.io.File(".").absoluteFile
         while (dir != null) {
