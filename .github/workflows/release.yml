@@ -339,8 +339,8 @@ jobs:
             --latest \
             DSH-*.apk DSH-*.apk.sha256
 
-      continue-on-error: true
       - uses: actions/upload-artifact@v7
+        continue-on-error: true
         with:
           name: dsh-folk-release-${{ github.sha }}
           path: |

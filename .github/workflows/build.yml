@@ -135,8 +135,8 @@ jobs:
             exit 1
           fi
 
-      continue-on-error: true
       - uses: actions/upload-artifact@v7
+        continue-on-error: true
         with:
           name: dsh-folk-debug-${{ github.sha }}
           path: |
@@ -355,8 +355,8 @@ jobs:
         if: always()
         run: rm -f dsh-folk.jks keystore.properties
 
-      continue-on-error: true
       - uses: actions/upload-artifact@v7
+        continue-on-error: true
         with:
           name: dsh-folk-release-${{ github.sha }}
           path: |
