@@ -141,12 +141,17 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # artifact 存储配额可能已满（CreateArtifact 失败但 rootfs 本身构建成功）。
+      # 运行时真正的交付通道是下面的 gh release upload，artifact 只是附加留存 ——
+      # 不能让配额失败把整个 job 判 failure、连带 publish 步骤一起跳过（rootfs 白构建）。
       - uses: actions/upload-artifact@v7
+        continue-on-error: true
         with:
           name: dsh-runtime-rootfs-${{ matrix.arch }}
           path: |
             out/rootfs*.tar.gz
             out/metadata*.json
+          if-no-files-found: ignore
           retention-days: 7
 
       # stable/runtime-latest 与 beta/runtime-beta-latest 都是滚动 tag；必须覆盖同名资产。
