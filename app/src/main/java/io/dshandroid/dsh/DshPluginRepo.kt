@@ -291,7 +291,7 @@ object DshPluginRepo {
      * 与 [GIT_REWRITE_TARGET] 拼成完整目标，用来把旧组织的地址在 **git 层**直接改写。
      * 见 [applyGitRewrite] 末尾那段"旧仓库地址的 git 级兜底"。
      */
-    private const val LEGACY_GIT_REPO = "DSH/dsh-folk-cloud"
+    private const val LEGACY_GIT_REPO = "DSH-Folk/dsh-folk-cloud"
 
     /** 动态加载器失败的输出签名（proot/proroot 下 exec 缺库时长这样）。 */
     private val LDSO_FAILURE_MARKS = listOf(
@@ -1273,7 +1273,7 @@ object DshPluginRepo {
         // 装一个 npm 规格，pnpm 也会**重新解析整个 profile 的依赖树**：只要里面有一条 git
         // 规格（预装的 dsh-folk-cloud 就是），它就会现场 `git ls-remote` 一次 —— 于是
         // 「装 npm 包」被一条 git 依赖整死（实测日志：更新 dshmarket 时撞
-        // git+ssh://git@github.com/DSH/dsh-folk-cloud.git · Host key verification failed）。
+        // git+ssh://git@github.com/DSH-Folk/dsh-folk-cloud.git · Host key verification failed）。
         // 按最快线路配一层 git 重写（与 [installGitSpec] 同一套规则），装完清掉。
         applyGitRewrite(racePrefixes().firstOrNull { it.isNotEmpty() } ?: "")
         try {
@@ -1412,11 +1412,11 @@ object DshPluginRepo {
 
     /**
      * 存量老用户的旧仓库地址迁移：把 profile 里残留的 `IPF-Sinon/dsh-folk-cloud`
-     * 改成 `DSH/dsh-folk-cloud`。
+     * 改成 `DSH-Folk/dsh-folk-cloud`。
      *
      * ## 为什么必须有这一步
      *
-     * 组织改名（`IPF-Sinon` → `DSH`）之后，**老用户本地**的
+     * 组织改名（`IPF-Sinon` → `DSH-Folk`）之后，**老用户本地**的
      * `profiles/web/package.json` 与 `pnpm-lock.yaml` 里还写着旧地址。pnpm 解析依赖时
      * 读的是这份本地 spec，**不读上游包的 `repository.url`** —— 所以只在仓库侧改元数据
      * 对存量用户完全无效。
@@ -1544,7 +1544,7 @@ object DshPluginRepo {
             for (prefix in ghMirrorPrefixes()) {
                 append("git config --global --unset-all \"url.${prefix}${GIT_REWRITE_TARGET}.insteadOf\" 2>/dev/null; ")
                 // 旧路径兜底那组也要清：它挂在**另一个** target 键下
-                // （…/DSH/dsh-folk-cloud），漏掉它会让上一轮的旧地址重写
+                // （…/DSH-Folk/dsh-folk-cloud），漏掉它会让上一轮的旧地址重写
                 // 一直留在容器里 —— "清过"的下一次安装仍带着它。
                 append("git config --global --unset-all \"url.${prefix}${GIT_REWRITE_TARGET}${LEGACY_GIT_REPO}.insteadOf\" 2>/dev/null; ")
             }

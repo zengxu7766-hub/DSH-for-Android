@@ -336,6 +336,7 @@
     <string name="changelog_title">What\u2019s new in %1$s</string>
     <string name="changelog_got_it">Got it</string>
     <string-array name="changelog_items">
+        <item>0.0.2: Fix bundled plugin repository migration (dsh-folk-cloud now points to DSH-Folk).</item>
         <item>0.0.1: first release of DSH - Android launcher for DeepSeek Harness with official Ubuntu/Node/dsh runtime sources.</item>
     </string-array>
 

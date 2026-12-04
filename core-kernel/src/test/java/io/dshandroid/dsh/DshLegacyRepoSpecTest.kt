@@ -58,12 +58,12 @@ class DshLegacyRepoSpecTest {
     @Test
     fun `改写后统一成新组织`() {
         assertEquals(
-            "github:DSH/dsh-folk-cloud",
+            "github:DSH-Folk/dsh-folk-cloud",
             DshLegacyRepoSpec.rewrite("github:IPF-Sinon/dsh-folk-cloud"),
         )
         // 小写变体改写后也归一成规范大小写：新地址只有一个正确写法。
         assertEquals(
-            "github:DSH/dsh-folk-cloud",
+            "github:DSH-Folk/dsh-folk-cloud",
             DshLegacyRepoSpec.rewrite("github:ipf-sinon/dsh-folk-cloud"),
         )
     }
@@ -81,7 +81,7 @@ class DshLegacyRepoSpecTest {
             }
         """.trimIndent()
         val out = DshLegacyRepoSpec.rewrite(src)
-        assertTrue(out.contains("github:DSH/dsh-folk-cloud"))
+        assertTrue(out.contains("github:DSH-Folk/dsh-folk-cloud"))
         assertTrue(out.contains("\"dsh-config-manager\": \"0.12.0\""))
         assertTrue(out.contains("github:someone/other-repo"))
         assertFalse(DshLegacyRepoSpec.containsLegacy(out))
@@ -90,7 +90,7 @@ class DshLegacyRepoSpecTest {
     @Test
     fun `没有旧地址时不误判`() {
         // 幂等的判据：绝大多数用户没有旧地址，不该被写盘。
-        assertFalse(DshLegacyRepoSpec.containsLegacy("""{ "dsh-folk-cloud": "github:DSH/dsh-folk-cloud" }"""))
+        assertFalse(DshLegacyRepoSpec.containsLegacy("""{ "dsh-folk-cloud": "github:DSH-Folk/dsh-folk-cloud" }"""))
         assertFalse(DshLegacyRepoSpec.containsLegacy("""{ "dependencies": {} }"""))
         assertFalse(DshLegacyRepoSpec.containsLegacy(""))
         // 名字相近但不同的仓库不该被误判。

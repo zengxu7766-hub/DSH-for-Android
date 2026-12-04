@@ -317,6 +317,7 @@
     <string name="changelog_title">%1$s 更新了什么</string>
     <string name="changelog_got_it">知道了</string>
     <string-array name="changelog_items">
+        <item>0.0.2：修复预装插件仓库迁移（dsh-folk-cloud 改指向 DSH-Folk）。</item>
         <item>0.0.1：DSH 首个版本——跟随 Ubuntu/Node/DeepSeek Harness 官方源构建的 Android 启动器。</item>
     </string-array>
 

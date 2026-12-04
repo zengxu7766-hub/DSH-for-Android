@@ -165,7 +165,7 @@ listOf("dsh-web-mobile", "dshmarket", "dsh-config-manager", "dsh-folk-cloud")
  * 各自独立安装到 profile 顶层，互为并列。
  */
 @InternalKernelApi
-val SEED_SPECS = mapOf("dsh-folk-cloud" to "github:DSH/dsh-folk-cloud")
+val SEED_SPECS = mapOf("dsh-folk-cloud" to "github:DSH-Folk/dsh-folk-cloud")
 
 @InternalKernelApi
 val SEED_MIN_VERSIONS = mapOf(
@@ -186,7 +186,7 @@ val SEED_MIN_VERSIONS = mapOf(
 @InternalKernelApi
 val SEED_FALLBACK_TGZ = mapOf(
 "dsh-folk-cloud" to
-    "https://github.com/DSH/dsh-folk-cloud/releases/download/v0.6.0/dsh-folk-cloud-0.6.0.tgz",
+    "https://github.com/DSH-Folk/dsh-folk-cloud/releases/download/v0.6.0/dsh-folk-cloud-0.6.0.tgz",
 )
 
 /**

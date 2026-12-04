@@ -25,7 +25,7 @@ object DshLegacyRepoSpec {
     const val LEGACY_REPO_PATH = "IPF-Sinon/dsh-folk-cloud"
 
     /** 改名后的仓库路径。 */
-    const val CURRENT_REPO_PATH = "DSH/dsh-folk-cloud"
+    const val CURRENT_REPO_PATH = "DSH-Folk/dsh-folk-cloud"
 
     /**
      * 匹配旧路径，**忽略大小写**。
