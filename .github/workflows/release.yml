@@ -231,6 +231,7 @@ jobs:
       # 所以同一 commit 重建出的 mapping 与已发 beta 的混淆名一致，可用来解已有崩溃栈。
       - name: Upload R8 mapping
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: mapping-${{ github.sha }}
@@ -338,6 +339,7 @@ jobs:
             --latest \
             DSH-*.apk DSH-*.apk.sha256
 
+      continue-on-error: true
       - uses: actions/upload-artifact@v7
         with:
           name: dsh-folk-release-${{ github.sha }}
