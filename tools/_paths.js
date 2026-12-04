@@ -3,7 +3,7 @@
  *
  * ## 为什么需要它
  *
- * `tools/check-*.js` 里有 40 个脚本、430 处硬编码 `app/src/main/java/me/bmax/apatch/...`。
+ * `tools/check-*.js` 里有 40 个脚本、430 处硬编码 `app/src/main/java/io/dshandroid/...`。
  * 架构重构要把文件搬进 `:core-kernel` / `:ext-*` 模块，每搬一个文件就要改一堆脚本 ——
  * 而漏改的表现是**断言静默失效**（读不到文件 → 断言基于空串 → 有些反而"通过"）。
  * 这是重构期最危险的一类错误。
@@ -11,7 +11,7 @@
  * ## 解析顺序（关键：同时认两种形态）
  *
  * 1. **仓库相对路径**（`app/src/main/assets/x.mjs`、`build.gradle.kts`、
- *    `app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt`）—— 直接存在就返回。
+ *    `app/src/main/java/io/dshandroid/dsh/DshEnv.kt`）—— 直接存在就返回。
  *    非源码路径（assets / gradle / manifest）走这条，**永远不受模块化影响**。
  * 2. **逻辑名**（`dsh/DshEnv.kt`）—— 按 [SOURCE_ROOTS] 逐个模块找。
  *    文件搬进 `:core-kernel` 之后仍能解析，脚本不用改。
@@ -59,29 +59,29 @@ const ROOT = path.resolve(__dirname, "..");
  * 重构每搬一个文件，在这里加一行。这是**唯一**需要跟着改动的地方。
  */
 const MOVED = {
-  "app/src/main/java/me/bmax/apatch/dsh/DshAppDataSnapshot.kt":
-    "ext-backup/src/main/java/me/bmax/apatch/dsh/backup/DshAppDataSnapshot.kt",
+  "app/src/main/java/io/dshandroid/dsh/DshAppDataSnapshot.kt":
+    "ext-backup/src/main/java/io/dshandroid/dsh/backup/DshAppDataSnapshot.kt",
   // 收口轮续：备份管线整文件迁入 :ext-backup（Theme 依赖改走 ThemeBackupSeam）。
-  "app/src/main/java/me/bmax/apatch/dsh/DshConfigBackup.kt":
-    "ext-backup/src/main/java/me/bmax/apatch/dsh/backup/DshConfigBackup.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/DshAppData.kt":
-    "ext-backup/src/main/java/me/bmax/apatch/dsh/backup/DshAppData.kt",
-  "app/src/main/java/me/bmax/apatch/util/BackupLogManager.kt":
-    "core-kernel/src/main/java/me/bmax/apatch/dsh/BackupLogManager.kt",
+  "app/src/main/java/io/dshandroid/dsh/DshConfigBackup.kt":
+    "ext-backup/src/main/java/io/dshandroid/dsh/backup/DshConfigBackup.kt",
+  "app/src/main/java/io/dshandroid/dsh/DshAppData.kt":
+    "ext-backup/src/main/java/io/dshandroid/dsh/backup/DshAppData.kt",
+  "app/src/main/java/io/dshandroid/util/BackupLogManager.kt":
+    "core-kernel/src/main/java/io/dshandroid/dsh/BackupLogManager.kt",
   // 收口轮（务实策略）：不硬拆 DshNativeBridge，改用 NativeBridgeSeam 隔离后搬迁。
   // 这批文件都是「整文件迁入」—— 没有在搬迁时顺手拆内部。
-  "app/src/main/java/me/bmax/apatch/dsh/DshDisplay.kt":
-    "ext-display/src/main/java/me/bmax/apatch/dsh/display/DshDisplay.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/WorkflowBridge.kt":
-    "ext-workflow/src/main/java/me/bmax/apatch/dsh/workflow/WorkflowBridge.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/WorkflowEngine.kt":
-    "ext-workflow/src/main/java/me/bmax/apatch/dsh/workflow/WorkflowEngine.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/WorkflowPermissions.kt":
-    "ext-workflow/src/main/java/me/bmax/apatch/dsh/workflow/WorkflowPermissions.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/PrivPolicy.kt":
-    "core-kernel/src/main/java/me/bmax/apatch/dsh/PrivPolicy.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/ext/seam/SeamRegistry.kt":
-    "ext-api/src/main/java/me/bmax/apatch/dsh/ext/seam/SeamRegistry.kt",
+  "app/src/main/java/io/dshandroid/dsh/DshDisplay.kt":
+    "ext-display/src/main/java/io/dshandroid/dsh/display/DshDisplay.kt",
+  "app/src/main/java/io/dshandroid/dsh/WorkflowBridge.kt":
+    "ext-workflow/src/main/java/io/dshandroid/dsh/workflow/WorkflowBridge.kt",
+  "app/src/main/java/io/dshandroid/dsh/WorkflowEngine.kt":
+    "ext-workflow/src/main/java/io/dshandroid/dsh/workflow/WorkflowEngine.kt",
+  "app/src/main/java/io/dshandroid/dsh/WorkflowPermissions.kt":
+    "ext-workflow/src/main/java/io/dshandroid/dsh/workflow/WorkflowPermissions.kt",
+  "app/src/main/java/io/dshandroid/dsh/PrivPolicy.kt":
+    "core-kernel/src/main/java/io/dshandroid/dsh/PrivPolicy.kt",
+  "app/src/main/java/io/dshandroid/dsh/ext/seam/SeamRegistry.kt":
+    "ext-api/src/main/java/io/dshandroid/dsh/ext/seam/SeamRegistry.kt",
   // Batch C：dsh_strings.xml 迁入 :core-res。
   //
   // 为什么迁：nonTransitiveRClass 下每个模块只能看自己的 R，而 DshRuntime / DshSource /
@@ -95,68 +95,68 @@ const MOVED = {
     "core-res/src/main/res/values-zh-rCN/dsh_strings.xml",
   // Batch D-1（Checkpoint 2）：Workflow / Userscripts 迁入各自 :ext-* 模块。
   // 同批还下沉了 Cap 枚举与 DshKernelState / DshWebCompat（都进 :core-kernel）。
-  "app/src/main/java/me/bmax/apatch/dsh/WorkflowActionCatalog.kt":
-    "ext-workflow/src/main/java/me/bmax/apatch/dsh/workflow/WorkflowActionCatalog.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/WorkflowApprovals.kt":
-    "ext-workflow/src/main/java/me/bmax/apatch/dsh/workflow/WorkflowApprovals.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/WorkflowCompute.kt":
-    "ext-workflow/src/main/java/me/bmax/apatch/dsh/workflow/WorkflowCompute.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/WorkflowGrants.kt":
-    "ext-workflow/src/main/java/me/bmax/apatch/dsh/workflow/WorkflowGrants.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/WorkflowModels.kt":
-    "ext-workflow/src/main/java/me/bmax/apatch/dsh/workflow/WorkflowModels.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/WorkflowStore.kt":
-    "ext-workflow/src/main/java/me/bmax/apatch/dsh/workflow/WorkflowStore.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/WorkflowValidator.kt":
-    "ext-workflow/src/main/java/me/bmax/apatch/dsh/workflow/WorkflowValidator.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/Userscripts.kt":
-    "ext-userscripts/src/main/java/me/bmax/apatch/dsh/userscripts/Userscripts.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/WebScripts.kt":
-    "ext-userscripts/src/main/java/me/bmax/apatch/dsh/userscripts/WebScripts.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/ScriptMarket.kt":
-    "ext-userscripts/src/main/java/me/bmax/apatch/dsh/userscripts/ScriptMarket.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/DshKernelState.kt":
-    "core-kernel/src/main/java/me/bmax/apatch/dsh/DshKernelState.kt",
-  "app/src/main/java/me/bmax/apatch/util/DshWebCompat.kt":
-    "core-kernel/src/main/java/me/bmax/apatch/dsh/DshWebCompat.kt",
+  "app/src/main/java/io/dshandroid/dsh/WorkflowActionCatalog.kt":
+    "ext-workflow/src/main/java/io/dshandroid/dsh/workflow/WorkflowActionCatalog.kt",
+  "app/src/main/java/io/dshandroid/dsh/WorkflowApprovals.kt":
+    "ext-workflow/src/main/java/io/dshandroid/dsh/workflow/WorkflowApprovals.kt",
+  "app/src/main/java/io/dshandroid/dsh/WorkflowCompute.kt":
+    "ext-workflow/src/main/java/io/dshandroid/dsh/workflow/WorkflowCompute.kt",
+  "app/src/main/java/io/dshandroid/dsh/WorkflowGrants.kt":
+    "ext-workflow/src/main/java/io/dshandroid/dsh/workflow/WorkflowGrants.kt",
+  "app/src/main/java/io/dshandroid/dsh/WorkflowModels.kt":
+    "ext-workflow/src/main/java/io/dshandroid/dsh/workflow/WorkflowModels.kt",
+  "app/src/main/java/io/dshandroid/dsh/WorkflowStore.kt":
+    "ext-workflow/src/main/java/io/dshandroid/dsh/workflow/WorkflowStore.kt",
+  "app/src/main/java/io/dshandroid/dsh/WorkflowValidator.kt":
+    "ext-workflow/src/main/java/io/dshandroid/dsh/workflow/WorkflowValidator.kt",
+  "app/src/main/java/io/dshandroid/dsh/Userscripts.kt":
+    "ext-userscripts/src/main/java/io/dshandroid/dsh/userscripts/Userscripts.kt",
+  "app/src/main/java/io/dshandroid/dsh/WebScripts.kt":
+    "ext-userscripts/src/main/java/io/dshandroid/dsh/userscripts/WebScripts.kt",
+  "app/src/main/java/io/dshandroid/dsh/ScriptMarket.kt":
+    "ext-userscripts/src/main/java/io/dshandroid/dsh/userscripts/ScriptMarket.kt",
+  "app/src/main/java/io/dshandroid/dsh/DshKernelState.kt":
+    "core-kernel/src/main/java/io/dshandroid/dsh/DshKernelState.kt",
+  "app/src/main/java/io/dshandroid/util/DshWebCompat.kt":
+    "core-kernel/src/main/java/io/dshandroid/dsh/DshWebCompat.kt",
   // Batch D-2（Checkpoint 3）：Display → :ext-display，Backup → :ext-backup。
   // 同批下沉 OverlayLifecycleOwner / A11yOwn（投屏浮层要用，:ext-display 够不着 :app）。
-  "app/src/main/java/me/bmax/apatch/dsh/DisplayMirror.kt":
-    "ext-display/src/main/java/me/bmax/apatch/dsh/display/DisplayMirror.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/DisplayServer.kt":
-    "ext-display/src/main/java/me/bmax/apatch/dsh/display/DisplayServer.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/DisplayVideoSink.kt":
-    "ext-display/src/main/java/me/bmax/apatch/dsh/display/DisplayVideoSink.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/DshBackupCrypto.kt":
-    "ext-backup/src/main/java/me/bmax/apatch/dsh/backup/DshBackupCrypto.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/DshCloudBackup.kt":
-    "ext-backup/src/main/java/me/bmax/apatch/dsh/backup/DshCloudBackup.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/DshBackupArchive.kt":
-    "ext-backup/src/main/java/me/bmax/apatch/dsh/backup/DshBackupArchive.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/OverlayLifecycleOwner.kt":
-    "core-kernel/src/main/java/me/bmax/apatch/dsh/OverlayLifecycleOwner.kt",
-  "app/src/main/java/me/bmax/apatch/dsh/A11yOwn.kt":
-    "core-kernel/src/main/java/me/bmax/apatch/dsh/A11yOwn.kt",
+  "app/src/main/java/io/dshandroid/dsh/DisplayMirror.kt":
+    "ext-display/src/main/java/io/dshandroid/dsh/display/DisplayMirror.kt",
+  "app/src/main/java/io/dshandroid/dsh/DisplayServer.kt":
+    "ext-display/src/main/java/io/dshandroid/dsh/display/DisplayServer.kt",
+  "app/src/main/java/io/dshandroid/dsh/DisplayVideoSink.kt":
+    "ext-display/src/main/java/io/dshandroid/dsh/display/DisplayVideoSink.kt",
+  "app/src/main/java/io/dshandroid/dsh/DshBackupCrypto.kt":
+    "ext-backup/src/main/java/io/dshandroid/dsh/backup/DshBackupCrypto.kt",
+  "app/src/main/java/io/dshandroid/dsh/DshCloudBackup.kt":
+    "ext-backup/src/main/java/io/dshandroid/dsh/backup/DshCloudBackup.kt",
+  "app/src/main/java/io/dshandroid/dsh/DshBackupArchive.kt":
+    "ext-backup/src/main/java/io/dshandroid/dsh/backup/DshBackupArchive.kt",
+  "app/src/main/java/io/dshandroid/dsh/OverlayLifecycleOwner.kt":
+    "core-kernel/src/main/java/io/dshandroid/dsh/OverlayLifecycleOwner.kt",
+  "app/src/main/java/io/dshandroid/dsh/A11yOwn.kt":
+    "core-kernel/src/main/java/io/dshandroid/dsh/A11yOwn.kt",
 };
 
 /** 源码根目录候选（重构前一个，重构后逐模块增加）。 */
 const SOURCE_ROOTS = [
-  "app/src/main/java/me/bmax/apatch",
-  "core-kernel/src/main/java/me/bmax/apatch",
-  "ext-api/src/main/java/me/bmax/apatch",
-  "ext-workflow/src/main/java/me/bmax/apatch",
-  "ext-display/src/main/java/me/bmax/apatch",
-  "ext-userscripts/src/main/java/me/bmax/apatch",
-  "ext-backup/src/main/java/me/bmax/apatch",
+  "app/src/main/java/io/dshandroid",
+  "core-kernel/src/main/java/io/dshandroid",
+  "ext-api/src/main/java/io/dshandroid",
+  "ext-workflow/src/main/java/io/dshandroid",
+  "ext-display/src/main/java/io/dshandroid",
+  "ext-userscripts/src/main/java/io/dshandroid",
+  "ext-backup/src/main/java/io/dshandroid",
 ];
 
 /**
  * 剥掉源码目录前缀，只留包路径。
  *
- * `app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt` → `dsh/DshEnv.kt`
+ * `app/src/main/java/io/dshandroid/dsh/DshEnv.kt` → `dsh/DshEnv.kt`
  * `dsh/DshEnv.kt` → 原样返回
  *
- * 任何模块的源码根都是 `<module>/src/main/java/me/bmax/apatch`，所以前缀不同、
+ * 任何模块的源码根都是 `<module>/src/main/java/io/dshandroid`，所以前缀不同、
  * 包路径相同 —— 剥掉之后就能拿包路径去每个模块试。
  *
  * 只剥 `SOURCE_ROOTS` 里登记过的模块前缀。像 `displayserver/` 这种**不是**模块源码根的
@@ -183,9 +183,20 @@ function resolve(p) {
   const direct = path.join(ROOT, clean);
   if (fs.existsSync(direct) && fs.statSync(direct).isFile()) return direct;
 
+  // 1b) 包名迁移兼容：全仓从 io.dshandroid 迁到 io.dshandroid 后，
+  // 40 个 check 脚本里 430 处硬编码的旧源码路径不再直接存在。这里把旧包路径
+  // 重定向到新包路径再试一次，避免逐脚本改 430 处（也保持 MOVED 表旧 key 可用）。
+  const rebound = clean.replace(/me\/bmax\/apatch/g, "io/dshandroid");
+  if (rebound !== clean) {
+    const abs = path.join(ROOT, rebound);
+    if (fs.existsSync(abs) && fs.statSync(abs).isFile()) return abs;
+  }
+
   // 2) 显式覆盖
-  const moved = MOVED[clean];
-  if (moved) {
+  const movedRaw = MOVED[clean];
+  if (movedRaw) {
+    // MOVED 表的值也带旧包路径，随包名迁移一起重定向。
+    const moved = movedRaw.replace(/me\/bmax\/apatch/g, "io/dshandroid");
     const abs = path.join(ROOT, moved);
     if (fs.existsSync(abs)) return abs;
     throw new Error(
@@ -196,7 +207,7 @@ function resolve(p) {
 
   // 3) 逻辑名：逐模块找
   //
-  // 老脚本传的是**完整路径**（`app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt`）。
+  // 老脚本传的是**完整路径**（`app/src/main/java/io/dshandroid/dsh/DshEnv.kt`）。
   // 文件搬进 `core-kernel/` 后模块变了、包路径没变，所以先把源码前缀剥掉再逐模块拼 ——
   // 这样"只换模块不改包"的迁移零配置命中，MOVED 只留给真正改名或拆分的文件。
   const logical = stripSourcePrefix(clean);
@@ -237,6 +248,9 @@ function exists(p) {
   const clean = String(p).replace(/^\/+/, "");
   const direct = path.join(ROOT, clean);
   if (fs.existsSync(direct)) return true;
+  // 包名迁移兼容：同 resolve() 的 1b，旧包路径重定向到新包路径。
+  const rebound = clean.replace(/me\/bmax\/apatch/g, "io/dshandroid");
+  if (rebound !== clean && fs.existsSync(path.join(ROOT, rebound))) return true;
   const moved = MOVED[clean];
   if (moved && fs.existsSync(path.join(ROOT, moved))) return true;
   return false;

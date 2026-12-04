@@ -6,8 +6,8 @@
 // 响应体 {ok:false,error:{code,message}} 里，前端只渲染 file.uploadFailed。
 // 上游为此留了启动前钩子 window.__DSH_FILE_UPLOAD__ = { fetch }（README 明写）。
 //
-// DSH-Folk 这边要做的是「让下一次失败说清原因」，不是修复上传本身：
-//   1) 内置注入脚本文件装钩子并把 status/体积/响应体打进 console（[DSH-Folk upload] 前缀）；
+// DSH 这边要做的是「让下一次失败说清原因」，不是修复上传本身：
+//   1) 内置注入脚本文件装钩子并把 status/体积/响应体打进 console（[DSH upload] 前缀）；
 //   2) onConsoleMessage 对这段前缀**不论级别**都落进运行日志；
 //   3) 启动时体检一次附件存储（空间/属主/写入），日志带 [attach] 前缀。
 const fs = require('fs');
@@ -18,9 +18,9 @@ const ok = (c, m) => { if (!c) { console.error('  ✗ ' + m); failures++; } };
 let failures = 0;
 
 const asset = read('app/src/main/assets/webui-scripts/file-upload.js');
-const scripts = read('app/src/main/java/me/bmax/apatch/dsh/WebScripts.kt');
-const webui = read('app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt');
-const runtime = read('app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt');
+const scripts = read('app/src/main/java/io/dshandroid/dsh/WebScripts.kt');
+const webui = read('app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt');
+const runtime = read('app/src/main/java/io/dshandroid/dsh/DshRuntime.kt');
 const en = read('app/src/main/res/values/dsh_strings.xml');
 const zh = read('app/src/main/res/values-zh-rCN/dsh_strings.xml');
 
@@ -28,7 +28,7 @@ const zh = read('app/src/main/res/values-zh-rCN/dsh_strings.xml');
 ok(/window\.__DSH_FILE_UPLOAD__\s*=/.test(asset), '注入脚本设置 window.__DSH_FILE_UPLOAD__ 钩子');
 ok(/if \(window\.__DSH_FILE_UPLOAD__\) return;/.test(asset), '已有钩子就不覆盖（宿主/上游给过就尊重它）');
 ok(/credentials\s*=\s*'include'/.test(asset), '转发时带上 credentials=include（同源 cookie 不能丢）');
-ok(/\[DSH-Folk upload\]/.test(asset), '失败时打固定前缀，便于 App 侧识别');
+ok(/\[DSH upload\]/.test(asset), '失败时打固定前缀，便于 App 侧识别');
 ok(/clone\(\)\.text\(\)/.test(asset), '读响应体用 clone，不动上游要读的那份');
 ok(/ok.*\\s\*:\\s\*false/.test(asset) || /"ok"[^\n]{0,20}false/.test(asset),
   '把 {ok:false} 也算失败（路由业务失败也回 200）');
@@ -38,7 +38,7 @@ ok(/id = "file-upload",[\s\S]{0,220}?runAt = RunAt\.START,[\s\S]{0,90}?asset = "
   '注册表里有 file-upload 条目，且是 document-start（上游在插件启动时读钩子，晚了就无效）');
 
 // 3. 落日志：前缀消息不论级别都记
-ok(/startsWith\("\[DSH-Folk upload\]"\)/.test(webui), 'onConsoleMessage 识别上传前缀');
+ok(/startsWith\("\[DSH upload\]"\)/.test(webui), 'onConsoleMessage 识别上传前缀');
 ok(/if \(uploadDiag \|\| m\.messageLevel\(\) == android\.webkit\.ConsoleMessage\.MessageLevel\.ERROR\)/.test(webui),
   '前缀消息不受级别限制（console.error 在某些内核会被降级）');
 ok(/DshRuntime\.appendLog\("\[page\] " \+ line\)/.test(webui), '仍然写进运行日志（随 bugreport 带出）');
@@ -96,11 +96,11 @@ for (const [name, text] of [['values/dsh_strings.xml', en], ['values-zh-rCN/dsh_
   ok(/copyFile\(staged\.path, target\)/.test(runtime) && /copyFile\(source, target\)/.test(runtime),
     '两条发布路径都用 copyFile 而不是 link（proroot 的 link2symlink 会把 link 变成符号链接，删临时文件后就成了悬空链接）');
   ok(/handle\.sync\(\)\.catch/.test(runtime), '目录 fsync 失败被容忍（不再让整次上传失败）');
-  ok(/if \(src\.contains\("DSH-Folk: Android"\)\) return/.test(runtime), '已打过就跳过（幂等，不重复追加）');
+  ok(/if \(src\.contains\("DSH: Android"\)\) return/.test(runtime), '已打过就跳过（幂等，不重复追加）');
   ok(/out\.contains\("import \{ chmod, copyFile, link,"\)/.test(runtime),
     '上一版已打过 v1 的机器也能升级（import 里已有 copyFile 时不能判成 hunk 未命中）');
-  ok(/\[DSH-Folk attach\] publish failed/.test(runtime) && /\[DSH-Folk attach\] alias failed/.test(runtime) &&
-    /\[DSH-Folk attach\] stage failed/.test(runtime),
+  ok(/\[DSH attach\] publish failed/.test(runtime) && /\[DSH attach\] alias failed/.test(runtime) &&
+    /\[DSH attach\] stage failed/.test(runtime),
     '三个失败点都把底层 errno 打进日志（RemoteError 只带 reason，cause 会被丢掉）');
   ok(/LINK_OK/.test(runtime) && /FSYNC_DIR_OK/.test(runtime), '启动体检会实探 link 与目录 fsync（补丁覆盖不了时靠它定位）');
   ok(/存储补丁：import=/.test(runtime) && /" publish="/.test(runtime) && /" alias="/.test(runtime) && /" stage="/.test(runtime),

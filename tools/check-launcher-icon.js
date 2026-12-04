@@ -11,9 +11,9 @@ const ok = (c, msg) => { n++; console.log((c ? "  ✓ " : "  ✗ ") + msg); if (
 const read = (p) => fs.readFileSync(p, "utf8");
 const exists = (p) => fs.existsSync(p);
 
-const UTILS = "app/src/main/java/me/bmax/apatch/util/LauncherIconUtils.kt";
-const ABOUT = "app/src/main/java/me/bmax/apatch/ui/screen/AboutScreen.kt";
-const GENERAL = "app/src/main/java/me/bmax/apatch/ui/screen/settings/GeneralSettings.kt";
+const UTILS = "app/src/main/java/io/dshandroid/util/LauncherIconUtils.kt";
+const ABOUT = "app/src/main/java/io/dshandroid/ui/screen/AboutScreen.kt";
+const GENERAL = "app/src/main/java/io/dshandroid/ui/screen/settings/GeneralSettings.kt";
 const MANIFEST = "app/src/main/AndroidManifest.xml";
 const RES = "app/src/main/res/";
 

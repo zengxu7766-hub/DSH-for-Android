@@ -34,8 +34,8 @@ val androidMinSdkVersion: Int by rootProject.extra
 
 android {
     // 必须与 :app 的 namespace 不同：AGP 校验唯一性，相同则 manifest 合并失败
-    // （报 "Namespace 'me.bmax.apatch' is used in multiple modules"）。
-    namespace = "me.bmax.apatch.res"
+    // （报 "Namespace 'io.dshandroid' is used in multiple modules"）。
+    namespace = "io.dshandroid.res"
     compileSdk = androidCompileSdkVersion
 
     defaultConfig {

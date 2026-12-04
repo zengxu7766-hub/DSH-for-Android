@@ -16,10 +16,10 @@ const root = path.resolve(__dirname, '..');
 const read = (p) => require("./_paths.js").read(p);
 const must = (c, m) => { if (!c) errors.push(m); };
 
-const repo = read('app/src/main/java/me/bmax/apatch/dsh/DshPluginRepo.kt');
-const vm = read('app/src/main/java/me/bmax/apatch/ui/viewmodel/DshPluginViewModel.kt');
-const screen = read('app/src/main/java/me/bmax/apatch/ui/screen/DshPluginScreen.kt');
-const runtime = (read('app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt') + "\n" + read('app/src/main/java/me/bmax/apatch/dsh/DshRuntimeScripts.kt'));
+const repo = read('app/src/main/java/io/dshandroid/dsh/DshPluginRepo.kt');
+const vm = read('app/src/main/java/io/dshandroid/ui/viewmodel/DshPluginViewModel.kt');
+const screen = read('app/src/main/java/io/dshandroid/ui/screen/DshPluginScreen.kt');
+const runtime = (read('app/src/main/java/io/dshandroid/dsh/DshRuntime.kt') + "\n" + read('app/src/main/java/io/dshandroid/dsh/DshRuntimeScripts.kt'));
 
 // 1. 有显式的 latest 常量，且 install 会把它拼成 `pkg@latest`
 must(/const val VERSION_LATEST = "latest"/.test(repo),
@@ -96,8 +96,8 @@ must(!/if\(n\.startsWith\('@deepseek-ai\/'\)\)continue;/.test(repo),
 // 6. 对齐上游 dsh-market：目录已内联的字段必须被消费（安全红线/能力/version/tarball/截图）。
 //    依据：awesome-dsh-plugin.com/plugins.json 每条现带 capabilities[]、capabilityRedLines[]、
 //    version、tarball、screenshots[]、downloads{Start,End,CheckedAt}。
-const detail = read('app/src/main/java/me/bmax/apatch/ui/component/DshPluginDetail.kt');
-const store = read('app/src/main/java/me/bmax/apatch/ui/screen/DshPluginStoreScreen.kt');
+const detail = read('app/src/main/java/io/dshandroid/ui/component/DshPluginDetail.kt');
+const store = read('app/src/main/java/io/dshandroid/ui/screen/DshPluginStoreScreen.kt');
 must(/val capabilities: List<String>/.test(repo) && /val redLines: List<String>/.test(repo),
   'DshPlugin 缺 capabilities / redLines 字段（上游安全披露没接进来）');
 must(/redLines = jsonStrings\(o\.optJSONArray\("capabilityRedLines"\)\)/.test(repo),
@@ -114,7 +114,7 @@ must(/PluginCategory\("wsl"/.test(repo),
   '分类清单缺 wsl（上游已 23 类），那类插件在 App 里没有 tab');
 must(/plugin\.redLines\.isNotEmpty\(\)/.test(store),
   '商店卡片没有安全红线徽标');
-const source = read('app/src/main/java/me/bmax/apatch/dsh/DshSource.kt');
+const source = read('app/src/main/java/io/dshandroid/dsh/DshSource.kt');
 must(/fun mirrorImageUrl\(url: String\)/.test(source),
   'DshSource 缺 mirrorImageUrl —— 截图直链在国内拉不到');
 must(/model = DshSource\.mirrorImageUrl\(url\)/.test(detail),
@@ -167,10 +167,10 @@ must(/installSpec = if \(npmPkg\.isEmpty\(\) && repoPath\.isNotEmpty\(\)\)/.test
   "fetchMarket 必须给没有 npm 的条目填 installSpec（github:owner/name），否则那 23 条点不动");
 must(/optString\("npm"\)\.trim\(\)/.test(repo),
   "npm 字段要 trim：空白 npm 会被当成有效包名");
-const screenSrc = read("app/src/main/java/me/bmax/apatch/ui/screen/DshPluginScreen.kt");
+const screenSrc = read("app/src/main/java/io/dshandroid/ui/screen/DshPluginScreen.kt");
 must(!/viewModel\.install\(p\.pkg/.test(screenSrc),
   "插件详情页安装要用 p.addSpec，不能写死 p.pkg（没有 npm 的条目 pkg 是空串）");
-must(/viewModel\.install\(p\.addSpec/.test(screenSrc) && /viewModel\.install\(plugin\.addSpec/.test(read("app/src/main/java/me/bmax/apatch/ui/screen/DshPluginStoreScreen.kt")),
+must(/viewModel\.install\(p\.addSpec/.test(screenSrc) && /viewModel\.install\(plugin\.addSpec/.test(read("app/src/main/java/io/dshandroid/ui/screen/DshPluginStoreScreen.kt")),
   "商店页与详情页都要走 addSpec（两个入口不能给出不同结果）");
 if (errors.length) {
   console.error('check-plugin-update FAILED:');

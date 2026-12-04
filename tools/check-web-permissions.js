@@ -20,7 +20,7 @@
 const fs = require("fs");
 const { read, exists } = require("./_paths.js");
 
-const SRC_WEBUI = "app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt";
+const SRC_WEBUI = "app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt";
 const MANIFEST = "app/src/main/AndroidManifest.xml";
 
 const webui = read(SRC_WEBUI);

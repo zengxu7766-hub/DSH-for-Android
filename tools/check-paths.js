@@ -33,7 +33,7 @@ console.log("── _paths.js 解析行为 ──");
   const p = require("./_paths.js");
 
   // 1) 老脚本传的完整路径能解析（重构前就存在的形态）
-  const full = p.resolve("app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt");
+  const full = p.resolve("app/src/main/java/io/dshandroid/dsh/DshEnv.kt");
   ok(fs.existsSync(full), "完整源码路径能解析到真实文件");
   ok(full.endsWith(path.join("dsh", "DshEnv.kt")), "解析结果指向 DshEnv.kt");
 
@@ -57,12 +57,12 @@ console.log("── _paths.js 解析行为 ──");
     "step 1 对仓库根文件直接命中");
 
   // 4) 前缀剥离：只剥登记过的模块根
-  ok(p.stripSourcePrefix("app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt") === "dsh/DshEnv.kt",
+  ok(p.stripSourcePrefix("app/src/main/java/io/dshandroid/dsh/DshEnv.kt") === "dsh/DshEnv.kt",
     "app 源码前缀被剥离成包路径");
-  ok(p.stripSourcePrefix("core-kernel/src/main/java/me/bmax/apatch/dsh/DshEnv.kt") === "dsh/DshEnv.kt",
+  ok(p.stripSourcePrefix("core-kernel/src/main/java/io/dshandroid/dsh/DshEnv.kt") === "dsh/DshEnv.kt",
     "core-kernel 源码前缀同样被剥离");
-  ok(p.stripSourcePrefix("displayserver/src/main/java/me/bmax/apatch/display/X.java")
-      === "displayserver/src/main/java/me/bmax/apatch/display/X.java",
+  ok(p.stripSourcePrefix("displayserver/src/main/java/io/dshandroid/display/X.java")
+      === "displayserver/src/main/java/io/dshandroid/display/X.java",
     "displayserver 不是模块源码根，不剥离（否则两棵树会被混成一个）");
   ok(p.stripSourcePrefix("dsh/DshEnv.kt") === "dsh/DshEnv.kt", "已是逻辑名时原样返回");
 
@@ -74,14 +74,14 @@ console.log("── _paths.js 解析行为 ──");
   //    为什么重要：check-display-server.js 里有一批反向断言
   //    （"这个类只该在 app 源码树里，不该在 displayserver 里"）。exists 一旦会回退，
   //    那些"不该存在"会被判成"存在"，断言直接假红（反过来也会让该报的错漏报）。
-  ok(p.resolve("core-kernel/src/main/java/me/bmax/apatch/dsh/DshEnv.kt")
-      === p.resolve("app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt"),
+  ok(p.resolve("core-kernel/src/main/java/io/dshandroid/dsh/DshEnv.kt")
+      === p.resolve("app/src/main/java/io/dshandroid/dsh/DshEnv.kt"),
     "resolve 会跨模块回退（包路径相同就命中）");
   // DshEnv 已下沉到 :core-kernel（Batch C），所以反过来验：
   // 物理位置在 core-kernel，app 侧路径必须为 false（exists 不跨模块回退）。
-  ok(!p.exists("app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt"),
+  ok(!p.exists("app/src/main/java/io/dshandroid/dsh/DshEnv.kt"),
     "exists 对『文件不在这里』返回 false（不回退到 core-kernel）");
-  ok(p.exists("core-kernel/src/main/java/me/bmax/apatch/dsh/DshEnv.kt"),
+  ok(p.exists("core-kernel/src/main/java/io/dshandroid/dsh/DshEnv.kt"),
     "exists 对真实路径返回 true");
 
   // 6) 找不到必须抛，不能返回空串
@@ -99,9 +99,9 @@ console.log("── _paths.js 解析行为 ──");
 // 7) 零配置迁移：把文件临时搬到另一个模块，不填 MOVED，仍能解析
 console.log("\n── 零配置跨模块迁移 ──");
 {
-  const rel = "app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt";
+  const rel = "app/src/main/java/io/dshandroid/dsh/DshEnv.kt";
   const src = path.join(ROOT, rel);
-  const dstDir = path.join(ROOT, "core-kernel/src/main/java/me/bmax/apatch/dsh");
+  const dstDir = path.join(ROOT, "core-kernel/src/main/java/io/dshandroid/dsh");
   const dst = path.join(dstDir, "DshEnv.kt");
 
   if (!fs.existsSync(src)) {
@@ -130,7 +130,7 @@ console.log("\n── 零配置跨模块迁移 ──");
         try { fs.rmdirSync(dstDir); } catch (_) {}
         // 上层目录可能也是刚建的
         for (const d of [
-          "core-kernel/src/main/java/me/bmax/apatch",
+          "core-kernel/src/main/java/io/dshandroid",
           "core-kernel/src/main/java/me/bmax",
           "core-kernel/src/main/java/me",
           "core-kernel/src/main/java",

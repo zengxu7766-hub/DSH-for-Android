@@ -26,14 +26,14 @@ const fs = require("fs");
 const { read } = require("./_paths.js");
 
 const ROOT = __dirname + "/..";
-const MARKET = read("app/src/main/java/me/bmax/apatch/dsh/ScriptMarket.kt");
+const MARKET = read("app/src/main/java/io/dshandroid/dsh/ScriptMarket.kt");
 // 多源改造之后，来源相关的实现分散在三个文件里（见 ScriptSource 的 KDoc）：
 //  - ScriptMarket.kt      HTTP、大小上限、错误分类、来源注册表、fetch 的白名单
 //  - ScriptCatSource.kt   国内默认可用的来源
 //  - GreasyForkSource.kt  原唯一来源，保留为备用
 // 断言要跟着读全，否则"把基址改回 greasyfork.org"这类错就检不出来了。
-const SOURCE_CAT = read("app/src/main/java/me/bmax/apatch/dsh/userscripts/ScriptCatSource.kt");
-const SOURCE_GF = read("app/src/main/java/me/bmax/apatch/dsh/userscripts/GreasyForkSource.kt");
+const SOURCE_CAT = read("app/src/main/java/io/dshandroid/dsh/userscripts/ScriptCatSource.kt");
+const SOURCE_GF = read("app/src/main/java/io/dshandroid/dsh/userscripts/GreasyForkSource.kt");
 const ALL_SOURCES = MARKET + "\n" + SOURCE_CAT + "\n" + SOURCE_GF;
 
 /**
@@ -114,7 +114,7 @@ const GF_POPULAR_CODE = slice(SOURCE_GF, "fun popularUrl(", "override fun parse(
 // 用户看到的仍然是 400。
 const MK_POPULAR_CODE = slice(MARKET, "fun popular(", "CODE_URL_RE", "ScriptMarket.popular");
 const SCREEN = fs.readFileSync(
-  require("path").join(ROOT, "app/src/main/java/me/bmax/apatch/ui/screen/ScriptMarketScreen.kt"),
+  require("path").join(ROOT, "app/src/main/java/io/dshandroid/ui/screen/ScriptMarketScreen.kt"),
   "utf8",
 );
 
@@ -231,7 +231,7 @@ console.log("\n── 别把页面按住 ──");
 console.log("\n── 接线：状态在原生侧，装完回到同一套列表 ──");
 {
   // 包路径已变（ScriptMarket 迁 :ext-userscripts）。
-  ok(/import me\.bmax\.apatch\.dsh\.userscripts\.ScriptMarket/.test(SCREEN) &&
+  ok(/import io\.dshandroid\.dsh\.userscripts\.ScriptMarket/.test(SCREEN) &&
     /ScriptMarket\.search\(context, marketQuery\.trim\(\), next\)/.test(SCREEN),
     "界面调 search（原生 HTTP —— WebView 坏掉时这一页还能用）");
   // 用户：「确认脚本安装逻辑：先检测是否与已安装有同名，再读取版本询问用户确认升级/降级，

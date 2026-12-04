@@ -26,11 +26,11 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const read = (p) => require("./_paths.js").read(p);
 
-const SETTINGS = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt");
-const TOGGLE = read("app/src/main/java/me/bmax/apatch/ui/component/ToggleSettingCard.kt");
+const SETTINGS = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt");
+const TOGGLE = read("app/src/main/java/io/dshandroid/ui/component/ToggleSettingCard.kt");
 // 模型类型在 DshRuntimeModels.kt（同包纯搬家），源码级断言要三份一起读。
-const RUNTIME = (read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt") + "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt") + "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeScripts.kt") + "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeModels.kt"));
-const SCREEN = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettingsScreen.kt");
+const RUNTIME = (read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt") + "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt") + "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeScripts.kt") + "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeModels.kt"));
+const SCREEN = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettingsScreen.kt");
 const STR_EN = read("app/src/main/res/values/dsh_strings.xml");
 const STR_ZH = read("app/src/main/res/values-zh-rCN/dsh_strings.xml");
 const NOTES = read("docs/dev-notes.md");
@@ -295,9 +295,9 @@ console.log("\n── README（用户看到的说明） ──");
 {
   // 阶段 4 第一刀：能抽的抽成同包 internal object，只接显式参数（不碰 DshRuntime 的 private）。
   {
-    const env = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeEnv.kt");
-    const wf = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeFiles.kt");
-    const rt = (read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt") + "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt") + "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeScripts.kt") + "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeModels.kt"));
+    const env = read("app/src/main/java/io/dshandroid/dsh/DshRuntimeEnv.kt");
+    const wf = read("app/src/main/java/io/dshandroid/dsh/DshRuntimeFiles.kt");
+    const rt = (read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt") + "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt") + "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeScripts.kt") + "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeModels.kt"));
     // 这两个对象已下沉 :core-kernel 并放宽为 public + @InternalKernelApi
     ok(/(?:internal |@InternalKernelApi\s*\n)object DshRuntimeEnv/.test(env) && /(?:internal |@InternalKernelApi\s*\n)object DshRuntimeFiles/.test(wf),
       "DNS 落地与「内容变了才写」已抽成同包对象");
@@ -311,8 +311,8 @@ console.log("\n── README（用户看到的说明） ──");
     ok(/setExecutable\(true, false\)/.test(wf), "写脚本时总是补可执行位（内容没变也补）");
   }
 
-  const main = read("app/src/main/java/me/bmax/apatch/ui/MainActivity.kt");
-  const screen = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettingsScreen.kt");
+  const main = read("app/src/main/java/io/dshandroid/ui/MainActivity.kt");
+  const screen = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettingsScreen.kt");
   // 2.1.2 起首页这条提示的更新动作走 updateRuntime（按通道候选取最新）；仍然先摆备份建议。
   ok(/pendingRuntimeOp\.value = \{ DshRuntime\.(?:reinstall|update)Runtime\(true\) \}/.test(main) &&
     /RuntimeBackupAdviceDialog\(/.test(main),

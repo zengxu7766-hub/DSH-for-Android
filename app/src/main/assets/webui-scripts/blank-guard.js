@@ -45,7 +45,7 @@
   }
 
   function note(msg){
-    try { console.log('[DSH-Folk blank-guard] ' + msg); } catch (e) {}
+    try { console.log('[DSH blank-guard] ' + msg); } catch (e) {}
   }
 
   function tick(){

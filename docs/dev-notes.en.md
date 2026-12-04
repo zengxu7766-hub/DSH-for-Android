@@ -415,7 +415,7 @@ a switch), and the `Switch` itself owns the toggle.
 Preinstalling plugins makes pnpm print a screen of `missing peer …` warnings, and that is **expected**:
 `@deepseek-ai/dsh-*`, `react` and other peers are resolved by dsh itself and never end up in the profile's
 `node_modules` (installing them would fight the host's versions). Judge preinstall success by the
-「预装完成 <package>」line and `[DSH-Folk-exit] 0` at the end of each plugin, not by those warnings.
+「预装完成 <package>」line and `[DSH-exit] 0` at the end of each plugin, not by those warnings.
 
 The `dsh web: http://127.0.0.1:3080/?token=…` line in the log carries the token the app uses to open the WebUI.
 It is the password of that instance (LAN access is off by default, so it is only reachable on the device) —
@@ -425,11 +425,11 @@ pnpm inside the container is pinned to 10.x, and the runtime build writes `updat
 pnpm's own 「Update available! 10.x → 12.x」 line points users at `pnpm add -g pnpm`, and 12.x is exactly the
 version that was withdrawn because its launcher is not executable.
 
-App betas are published by the **Build DSH-Folk beta** workflow (`workflow_dispatch`, with a target version such as `1.8.1`),
+App betas are published by the **Build DSH beta** workflow (`workflow_dispatch`, with a target version such as `1.8.1`),
 using tags such as `v1.8.1-beta.7` marked as GitHub prereleases. Several decisions here are intentional:
 
 - **Betas use the release variant and the production release signature**, not a debug package. The debug variant's package name is
-  `top.funcun.folkpatch.debug` (an independent app that can coexist with the production version); installing it is not an “upgrade” but adds another
+  `io.dshandroid.app.debug` (an independent app that can coexist with the production version); installing it is not an “upgrade” but adds another
   icon, and a debug signature cannot replace the production version at all. A beta must be able to replace the production version in place, or the channel serves no purpose.
 - **versionCode uses the target production version's number** (`1.8.1` → `10801`), with no beta offset. It must be greater than the current production version
   (otherwise `compareVersions` considers it not an update and users are never notified), yet cannot be greater than that future production version (otherwise the production version
@@ -449,15 +449,15 @@ using tags such as `v1.8.1-beta.7` marked as GitHub prereleases. Several decisio
 1. Bump the version in all three places: `baseVersionName()` / `baseVersionCode()` in `build.gradle.kts` and `VERSION` in `util/Changelog.kt`, and add a
    one-line summary at the top of `changelog_items`. `tools/check-changelog.js` blocks the commit when the three disagree (it also validates the
    versionCode formula and monotonicity).
-2. Push to `main` and wait for the push run of **Build DSH-Folk** to go green (a push builds debug only).
+2. Push to `main` and wait for the push run of **Build DSH** to go green (a push builds debug only).
 3. Manually dispatch the same workflow with `build_type=release` and take the `dsh-folk-release-<sha>` artifact: release-signed packages for both ABIs plus
    their `.sha256` files.
-4. Create a **non-prerelease** release. Name the assets `DSH-Folk-<version>-<abi>.apk` and the checksum files `<apk name>.sha256` (recompute after renaming
+4. Create a **non-prerelease** release. Name the assets `DSH-<version>-<abi>.apk` and the checksum files `<apk name>.sha256` (recompute after renaming
    so the filename inside each checksum file matches) — the app’s `pickApkAsset` recognises the ABI **from the asset name** and falls back to a browser
    download when it cannot pair them; and `releases/latest` only considers non-prereleases, so marking a stable build as `prerelease` means stable users
    never see an update prompt at all.
 
-APKs are built only by GitHub Actions; no locally packaged artifacts are provided. To produce your own package, manually trigger **Build DSH-Folk** in Actions
+APKs are built only by GitHub Actions; no locally packaged artifacts are provided. To produce your own package, manually trigger **Build DSH** in Actions
 (`workflow_dispatch`, choosing debug / release / both). A release requires the repository secrets
 `KEYSTORE_BASE64` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PRIVATE_PASSWORD`;
 if any are missing, the build **fails immediately** rather than falling back to a debug signature — a “release” signed with a debug key installs and appears normal,

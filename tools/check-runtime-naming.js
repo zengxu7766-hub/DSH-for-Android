@@ -27,12 +27,12 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const read = (p) => require("./_paths.js").read(p);
 
-const RT = (read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt") + "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt"));
-const MODELS = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeModels.kt");
-const CONSTS = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeConstants.kt");
+const RT = (read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt") + "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt"));
+const MODELS = read("app/src/main/java/io/dshandroid/dsh/DshRuntimeModels.kt");
+const CONSTS = read("app/src/main/java/io/dshandroid/dsh/DshRuntimeConstants.kt");
 const BUILDER = read("runtime-builder/build-rootfs.sh");
 const WORKFLOW = read(".github/workflows/runtime.yml");
-const SETTINGS = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt");
+const SETTINGS = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt");
 
 let n = 0;
 let bad = 0;
@@ -172,7 +172,7 @@ console.log("\n── 排序：语义序，不是字典序 ──");
   ok(gt("0.2.1-rc.3-ubuntu-noble-r6-slim", "0.2.1-rc.3-ubuntu-noble-r6-beta"),
     "精简正式版 > 完整测试版（变体权重与 channelRank 同向，不打架）");
 
-  // 现网真实数据：这些版本串来自 DSH-Folk 的 runtime release，顺序就是用户期望看到的顺序。
+  // 现网真实数据：这些版本串来自 DSH 的 runtime release，顺序就是用户期望看到的顺序。
   const live = [
     "0.2.2-rc.1-ubuntunoble-r6-beta",
     "0.2.2-alpha.3-ubuntunoble-r6-beta",

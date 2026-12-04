@@ -165,10 +165,10 @@ const MODULES = ['app', 'core-kernel', 'core-res', 'ext-api', 'ext-workflow', 'e
  * 按符号排除会让真正的漏 import 溜过去。
  */
 const FILE_SKIP = {
-  'ext-display/src/main/java/me/bmax/apatch/dsh/display/DisplayMirror.kt': ['Surface'],
-  'ext-display/src/main/java/me/bmax/apatch/dsh/display/DisplayVideoSink.kt': ['Surface'],
+  'ext-display/src/main/java/io/dshandroid/dsh/display/DisplayMirror.kt': ['Surface'],
+  'ext-display/src/main/java/io/dshandroid/dsh/display/DisplayVideoSink.kt': ['Surface'],
   // 这个文件用的是 `Icons.Filled.Badge`（图标），不是 `material3.Badge`（组件）。
-  'app/src/main/java/me/bmax/apatch/ui/screen/settings/BehaviorSettings.kt': ['Badge'],
+  'app/src/main/java/io/dshandroid/ui/screen/settings/BehaviorSettings.kt': ['Badge'],
 };
 
 function walk(dir, out) {

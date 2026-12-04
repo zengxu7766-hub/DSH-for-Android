@@ -256,7 +256,7 @@ for (const mod of MODULES) {
 // ── 指向旧包的残留 import ──
 //
 // 搬迁时最容易漏的一类：文件已经移到新包，但某个调用方的 import 还写着旧路径
-// （`import me.bmax.apatch.dsh.DisplayServer`）。这个 import 在**旧包里已经不存在**，
+// （`import io.dshandroid.dsh.DisplayServer`）。这个 import 在**旧包里已经不存在**，
 // Kotlin 报 "Unresolved reference"，但上面的符号扫描看不出来 ——
 // 它看到 `import` 语句就认为该名字已解析（imps.has(name) 为真）。
 //
@@ -270,7 +270,7 @@ for (const mod of MODULES) {
       let im;
       while ((im = importRe.exec(raw)) !== null) {
         const fq = im[1];
-        if (!fq.startsWith("me.bmax.apatch.")) continue;
+        if (!fq.startsWith("io.dshandroid.")) continue;
         const simple = fq.split(".").pop();
         const pkg = fq.slice(0, fq.length - simple.length - 1);
         const hits = index.get(simple);
@@ -287,13 +287,13 @@ for (const mod of MODULES) {
 
 // ── 源码里写死的旧全限定名 ──
 //
-// `me.bmax.apatch.dsh.DisplayServer.LOG_PATH` 这种写法不需要 import，
+// `io.dshandroid.dsh.DisplayServer.LOG_PATH` 这种写法不需要 import，
 // 所以上面两条规则都看不见它，但它在文件搬走后同样编译失败。
 {
   for (const mod of MODULES) {
     for (const f of moduleFiles.get(mod)) {
       const raw = fs.readFileSync(f, "utf8");
-      for (const m of raw.matchAll(/me\.bmax\.apatch\.[a-z0-9_.]*?\.([A-Z][A-Za-z0-9_]*)/g)) {
+      for (const m of raw.matchAll(/io\.dshandroid\.[a-z0-9_.]*?\.([A-Z][A-Za-z0-9_]*)/g)) {
         const simple = m[1];
         const hits = index.get(simple);
         if (!hits) continue;
@@ -301,7 +301,7 @@ for (const mod of MODULES) {
         const usedPkg = usedFq.slice(0, usedFq.length - simple.length - 1);
         if (hits.some((h) => h.pkg === usedPkg)) continue;
         // 只报「符号已经搬到别的模块」的情况。
-        // 同模块内的全限定名（`:app` 里写 `me.bmax.apatch.util.LogStore`）是正常的，
+        // 同模块内的全限定名（`:app` 里写 `io.dshandroid.util.LogStore`）是正常的，
         // 报出来只会制造噪音 —— 那不是搬迁遗留，是本来就该这么写。
         if (hits.some((h) => h.module === mod)) continue;
         const rel = path.relative(ROOT, f);

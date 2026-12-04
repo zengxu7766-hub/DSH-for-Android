@@ -15,23 +15,23 @@ const root = path.resolve(__dirname, '..');
 const read = (p) => require("./_paths.js").read(p);
 const must = (c, m) => { if (!c) errors.push(m); };
 
-const env = read('app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt');
+const env = read('app/src/main/java/io/dshandroid/dsh/DshEnv.kt');
 // 模型类型已搬到 DshRuntimeModels.kt（同包，纯搬家）：读源码做断言的地方要一起拼上。
 // 竞速通道的实现在 DshPortConfig.kt（Checkpoint 1 拆解），常量在 DshRuntimeConstants.kt。
-const runtime = (read('app/src/main/java/me/bmax/apatch/dsh/DshPortConfig.kt') + "\n" +
-  read('app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt') + "\n" +
-  read('app/src/main/java/me/bmax/apatch/dsh/DshRuntimeConstants.kt') + "\n" +
-  read('app/src/main/java/me/bmax/apatch/dsh/DshRuntimeScripts.kt') + "\n" +
-  read('app/src/main/java/me/bmax/apatch/dsh/DshRuntimeModels.kt') + "\n" +
-  read('app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstaller.kt'));
-const source = read('app/src/main/java/me/bmax/apatch/dsh/DshSource.kt');
-const repo = read('app/src/main/java/me/bmax/apatch/dsh/DshPluginRepo.kt');
-const appUpdater = read('app/src/main/java/me/bmax/apatch/util/AppUpdater.kt');
-const dialog = read('app/src/main/java/me/bmax/apatch/ui/component/UpdateDialog.kt');
-const card = read('app/src/main/java/me/bmax/apatch/ui/component/ToggleSettingCard.kt');
-const settings = read('app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt');
-const screen = read('app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettingsScreen.kt');
-const vm = read('app/src/main/java/me/bmax/apatch/ui/viewmodel/DshPluginViewModel.kt');
+const runtime = (read('app/src/main/java/io/dshandroid/dsh/DshPortConfig.kt') + "\n" +
+  read('app/src/main/java/io/dshandroid/dsh/DshRuntime.kt') + "\n" +
+  read('app/src/main/java/io/dshandroid/dsh/DshRuntimeConstants.kt') + "\n" +
+  read('app/src/main/java/io/dshandroid/dsh/DshRuntimeScripts.kt') + "\n" +
+  read('app/src/main/java/io/dshandroid/dsh/DshRuntimeModels.kt') + "\n" +
+  read('app/src/main/java/io/dshandroid/dsh/DshRuntimeInstaller.kt'));
+const source = read('app/src/main/java/io/dshandroid/dsh/DshSource.kt');
+const repo = read('app/src/main/java/io/dshandroid/dsh/DshPluginRepo.kt');
+const appUpdater = read('app/src/main/java/io/dshandroid/util/AppUpdater.kt');
+const dialog = read('app/src/main/java/io/dshandroid/ui/component/UpdateDialog.kt');
+const card = read('app/src/main/java/io/dshandroid/ui/component/ToggleSettingCard.kt');
+const settings = read('app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt');
+const screen = read('app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettingsScreen.kt');
+const vm = read('app/src/main/java/io/dshandroid/ui/viewmodel/DshPluginViewModel.kt');
 
 // 1. prefs 键：总开关沿用旧键（老用户设置不能丢）+ 三条通道分开关
 must(/const val KEY_RACE_MASTER = "plugin_gh_mirror"/.test(env),
@@ -231,9 +231,9 @@ console.log('check-race-channel: 通过');
   const fs2 = require('fs');
   const p2 = require('path');
   const rootDir = p2.resolve(__dirname, '..');
-  const src = read("app/src/main/java/me/bmax/apatch/dsh/DshSource.kt");
-  const repos = read("app/src/main/java/me/bmax/apatch/dsh/DshPluginRepo.kt");
-  const settings2 = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt");
+  const src = read("app/src/main/java/io/dshandroid/dsh/DshSource.kt");
+  const repos = read("app/src/main/java/io/dshandroid/dsh/DshPluginRepo.kt");
+  const settings2 = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt");
   const builder = fs2.readFileSync(p2.join(rootDir, 'runtime-builder/build-rootfs.sh'), 'utf8');
   const extra = [];
   const want = (c, m) => { if (!c) extra.push(m); };
@@ -252,7 +252,7 @@ console.log('check-race-channel: 通过');
   want(!/GH_MIRROR_PREFIXES/.test(repos), '插件里不该再留第二份前缀清单（GH_MIRROR_PREFIXES）');
   want(/for \(id in DshSource\.allSourceIds\(\)\)/.test(settings2),
     '弹窗的镜像勾选必须按 DshSource.allSourceIds() 渲染（加线路自动出现）');
-  want(/DshSource\.setEnabledMirrors\(/.test(read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettingsScreen.kt")),
+  want(/DshSource\.setEnabledMirrors\(/.test(read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettingsScreen.kt")),
     '勾选必须写回 DshSource.setEnabledMirrors');
   want(!/function_download_source/.test(settings2),
     '旧的「运行时下载源」卡片必须已移除（下载源只能在竞速弹窗里设，两处设就会互相打架）');
@@ -261,11 +261,11 @@ console.log('check-race-channel: 通过');
   want(/SOURCE_GHPROXY_MAIN to "https:\/\/gh-proxy\.org\/"/.test(src) && /private fun migrateLegacySourceChoice/.test(src),
     '新增线路必须在 MIRRORS 里，且老固定源选择要有迁移（不许把用户的明确选择悄悄重置成全选）');
 // 下载候选必须收敛到 DshSource.proxyCandidates（各消费点不许再写死两条线路）
-  const dshRuntime = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt") +
-    "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeModels.kt") +
-    "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstaller.kt");
-  const appUpdater2 = read("app/src/main/java/me/bmax/apatch/util/AppUpdater.kt");
-  const updateChecker = read("app/src/main/java/me/bmax/apatch/util/UpdateChecker.kt");
+  const dshRuntime = read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt") +
+    "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeModels.kt") +
+    "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstaller.kt");
+  const appUpdater2 = read("app/src/main/java/io/dshandroid/util/AppUpdater.kt");
+  const updateChecker = read("app/src/main/java/io/dshandroid/util/UpdateChecker.kt");
   want(/fun proxyCandidates\(url: String\): List<String>/.test(src), '缺 DshSource.proxyCandidates');
   want(/DshSource\.proxyCandidates\(meta\.url\)/.test(dshRuntime),
     '运行时下载必须用 DshSource.proxyCandidates（只认 metadata.mirrors 会让新增线路永远用不上）');
@@ -316,7 +316,7 @@ console.log('check-race-channel: 通过');
   // ── 调用入口：必须赶在任何 pnpm 调用之前 ──
   // 第一版只挂在 startServer()，而 seedPlugins() 跑在它**之前** —— 预装/升级插件时
   // 迁移根本没执行过，用户照样撞旧地址。这是 issue #12 反复的根因。
-  const runtime = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt");
+  const runtime = read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt");
   want(/DshPluginRepo\.migrateLegacyGitSpecs\(\)/.test(runtime),
     '迁移必须挂在 DshRuntime（startServer 兜底）');
   const seedIdx = runtime.indexOf('internal suspend fun seedPlugins()');

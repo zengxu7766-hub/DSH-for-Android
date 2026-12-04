@@ -5,7 +5,7 @@
 ## Execution Pipeline
 
 ```text
-DSH-Folk (Android app)                      ← ABI splits: arm64-v8a / x86_64
+DSH (Android app)                      ← ABI splits: arm64-v8a / x86_64
   └─ proot / proroot                        ← executable .so inside APK nativeLibraryDir
        └─ Ubuntu 24.04 rootfs               ← downloaded on first launch per ABI
             ├─ python3                       ← preinstalled for wireless ADB pairing

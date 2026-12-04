@@ -31,7 +31,7 @@ val androidCompileSdkVersion: Int by rootProject.extra
 val androidMinSdkVersion: Int by rootProject.extra
 
 android {
-    namespace = "me.bmax.apatch.dsh.ext"
+    namespace = "io.dshandroid.dsh.ext"
     compileSdk = androidCompileSdkVersion
 
     defaultConfig {

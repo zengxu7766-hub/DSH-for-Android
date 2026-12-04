@@ -8,8 +8,8 @@ import android.os.Bundle
  *
  * ## 为什么需要它
  *
- * MT 管理器通过 [android.provider.DocumentsProvider]（DSH-Folk 侧是
- * `me.bmax.apatch.util.DshDocumentsProvider`）浏览本应用私有目录。但被系统标记为
+ * MT 管理器通过 [android.provider.DocumentsProvider]（DSH 侧是
+ * `io.dshandroid.util.DshDocumentsProvider`）浏览本应用私有目录。但被系统标记为
  * **stopped** 的应用（装完没启动过、或被「强行停止」过）不会因为一次 provider 查询
  * 而被拉起，于是 MT 那边表现为「目录里什么都没有」。MT 官方文档写明了这点：
  * 「在浏览目标 APP 的文件时，其进程必须正在运行」，并且 MT 会检测、提供「一键启动」。
@@ -24,7 +24,7 @@ import android.os.Bundle
  * （MTDataFilesProvider）的形状 —— MT 按这个名字找唤起入口。名字改了就等于没有。
  * 这里只复刻这个约定（一个空 Activity 的声明），没有引入也没有拷贝该库的代码。
  *
- * DSH-Folk 本身有 LAUNCHER Activity，用户手动打开应用同样能达到目的；
+ * DSH 本身有 LAUNCHER Activity，用户手动打开应用同样能达到目的；
  * 这个组件只是让 MT 的「一键启动」按钮可用。
  */
 class MTDataFilesWakeUpActivity : Activity() {

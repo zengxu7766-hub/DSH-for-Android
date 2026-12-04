@@ -20,9 +20,9 @@
  *  3. 且它不在该模块的依赖闭包里（:core-res / :ext-api / :core-kernel 等）。
  *
  * 另外三类硬禁（不看声明位置，见到就报）：
- *  - `me.bmax.apatch.ui.*`：UI 层（Activity / 主题 / Compose 屏幕）
- *  - `me.bmax.apatch.APApplication` / `BuildConfig`：Application 子类与模块生成类
- *  - `me.bmax.apatch.R`：:app 的资源类（要用 :core-res 的 CoreR）
+ *  - `io.dshandroid.ui.*`：UI 层（Activity / 主题 / Compose 屏幕）
+ *  - `io.dshandroid.APApplication` / `BuildConfig`：Application 子类与模块生成类
+ *  - `io.dshandroid.R`：:app 的资源类（要用 :core-res 的 CoreR）
  *
  * ## 已知豁免
  *
@@ -99,13 +99,13 @@ function collectSymbols(moduleDirs) {
       const src = stripComments(fs.readFileSync(f, "utf8"));
       // **必须真正顶格**：^ 后不许有空格。否则 `                val me = e as? ...`
       // 这种局部变量会被当成模块级符号，于是 "me" 进了符号表，
-      // 每个文件里的 `me.bmax.apatch` 都会被判成"用了 :app 独有的 me"。
+      // 每个文件里的 `io.dshandroid` 都会被判成"用了 :app 独有的 me"。
       // 这个坑实际踩过：54 处误报，全是因为这一条正则。
       for (const m of src.matchAll(
         // 三条约束，缺一条都会把非模块级的东西收进符号表：
         //  1. `^[ \t]*` 之外不允许缩进 —— 局部 `val me = ...` 不是模块级符号
         //  2. 名字后必须跟 `\s*[(<:{=]` 或行尾 —— 排除扩展函数
-        //     `fun me.bmax.apatch.DshState.toSeam()`（那里 me 是包名的一部分）
+        //     `fun io.dshandroid.DshState.toSeam()`（那里 me 是包名的一部分）
         //  3. 名字里不许有点 —— 同上
         /^(?:@\w+[^\n]*\n)?(?:internal |private |abstract |open |sealed |data |enum |annotation )*(?:object|class|interface|fun|val|const val|typealias) +([A-Za-z_][A-Za-z0-9_]*)\s*[(<:{=\n]/gm,
       )) {
@@ -160,11 +160,11 @@ const ALLOWED = {
 
 /** 硬禁 import：不看声明位置，见到就报。 */
 const FORBIDDEN_IMPORTS = [
-  { re: /^import me\.bmax\.apatch\.ui\./, why: "UI 层（Activity / 主题 / Compose）只有 :app 有" },
-  { re: /^import me\.bmax\.apatch\.APApplication$/, why: "Application 子类只有 :app 有，改用 KernelEnv 注入" },
-  { re: /^import me\.bmax\.apatch\.BuildConfig$/, why: "BuildConfig 是 :app 生成的，改用 KernelEnv" },
-  { re: /^import me\.bmax\.apatch\.R$/, why: ":app 的资源类，改用 me.bmax.apatch.res.R (CoreR)" },
-  { re: /^import me\.bmax\.apatch\.dsh\.ext\.seam\.Host/, why: "Host* 是 :app 的 seam 实现，不是契约" },
+  { re: /^import io\.dshandroid\.ui\./, why: "UI 层（Activity / 主题 / Compose）只有 :app 有" },
+  { re: /^import io\.dshandroid\.APApplication$/, why: "Application 子类只有 :app 有，改用 KernelEnv 注入" },
+  { re: /^import io\.dshandroid\.BuildConfig$/, why: "BuildConfig 是 :app 生成的，改用 KernelEnv" },
+  { re: /^import io\.dshandroid\.R$/, why: ":app 的资源类，改用 io.dshandroid.res.R (CoreR)" },
+  { re: /^import io\.dshandroid\.dsh\.ext\.seam\.Host/, why: "Host* 是 :app 的 seam 实现，不是契约" },
 ];
 
 console.log("── 模块边界：禁止 :app 专属依赖 ──");
@@ -361,7 +361,7 @@ console.log("\n── 跨模块 smart cast ──");
 console.log("\n── 自检 ──");
 {
   // 造一个假文件，确认硬禁规则真的会命中
-  const probe = "import me.bmax.apatch.ui.MainActivity\nimport me.bmax.apatch.R\n";
+  const probe = "import io.dshandroid.ui.MainActivity\nimport io.dshandroid.R\n";
   const hits = FORBIDDEN_IMPORTS.filter(({ re }) =>
     probe.split("\n").some((l) => re.test(l.trim())),
   );

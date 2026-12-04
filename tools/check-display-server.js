@@ -34,9 +34,9 @@ const exists = (p) => require("./_paths.js").exists(p);
 /** 剥掉注释再断言「不该出现 / 必须出现 X」，避免命中解释用的注释（与其它门禁同一约定）。 */
 const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-const SERVER_DIR = 'displayserver/src/main/java/me/bmax/apatch/display';
+const SERVER_DIR = 'displayserver/src/main/java/io/dshandroid/display';
 // 协议类已迁 :ext-display（Checkpoint 3）。保留常量名兼容，但指向新位置。
-const APP_PROTO_DIR = 'ext-display/src/main/java/me/bmax/apatch/display';
+const APP_PROTO_DIR = 'ext-display/src/main/java/io/dshandroid/display';
 
 // ── 1. 服务端源码清单 ──
 // 只保留 app_process 真正需要的类：没有 MainActivity、没有 ui/theme（那是 Compose）。
@@ -78,7 +78,7 @@ for (const f of actualServer) {
 // 协议类已迁 :ext-display（Checkpoint 3）：:app 与投屏服务端共用它们，
 // 但两端都要编进各自模块。位置从 app 换到 ext-display。
 const SHARED = ['IDisplayService.java', 'IDisplayVideoSink.java', 'DisplayBinderContainer.java'];
-const EXT_PROTO_DIR = 'ext-display/src/main/java/me/bmax/apatch/display';
+const EXT_PROTO_DIR = 'ext-display/src/main/java/io/dshandroid/display';
 for (const f of SHARED) {
   must(exists(`${EXT_PROTO_DIR}/${f}`), `ext-display 侧缺协议类 ${f}`);
   must(!exists(`${SERVER_DIR}/${f}`), `${f} 应只存在于 app 源码树（服务端构建时引用它），不该在 displayserver 里`);
@@ -156,12 +156,12 @@ for (const f of SHARED) {
     must(!/IShowerService|IShowerVideoSink|ShowerBinderContainer/.test(srcCode), `${rel} 还有移植源的类名（Shower*）`);
     must(!/SHOWER_BINDER_READY/.test(srcCode), `${rel} 还有移植源的广播常量名`);
     const pkg = (src.match(/^package\s+([\w.]+);/m) || [])[1];
-    must(!!pkg && pkg.startsWith('me.bmax.apatch.display'), `${rel} 的 package 不是 me.bmax.apatch.display*（实际 ${pkg}）`);
+    must(!!pkg && pkg.startsWith('io.dshandroid.display'), `${rel} 的 package 不是 io.dshandroid.display*（实际 ${pkg}）`);
   }
   // 广播 action 必须是本项目自己的
   const main = code(read(`${SERVER_DIR}/Main.java`));
-  must(/ACTION_BINDER_READY\s*=\s*"me\.bmax\.apatch\.action\.DISPLAY_BINDER_READY"/.test(main),
-    'Main.java 的广播 action 必须是 me.bmax.apatch.action.DISPLAY_BINDER_READY');
+  must(/ACTION_BINDER_READY\s*=\s*"io\.dshandroid\.action\.DISPLAY_BINDER_READY"/.test(main),
+    'Main.java 的广播 action 必须是 io.dshandroid.action.DISPLAY_BINDER_READY');
   must(/public\s+class\s+Main\b/.test(main), 'Main.java 必须声明 public class Main（app_process 的入口类）');
   must(/static\s+void\s+main\s*\(\s*String\s*\.\.\.\s*\w+/.test(main) || /static\s+void\s+main\s*\(\s*String\s*\[\s*\]/.test(main),
     'Main.main 必须接参数（启动命令要把宿主包名传进去，否则 binder 回传没有投递目标）');
@@ -293,8 +293,8 @@ for (const f of SHARED) {
   for (const f of ['IDisplayService', 'IDisplayVideoSink']) {
     const src = code(read(`${APP_PROTO_DIR}/${f}.java`));
     const d = src.match(/DESCRIPTOR\s*=\s*"([^"]+)"/);
-    must(!!d && d[1] === `me.bmax.apatch.display.${f}`,
-      `${f} 的 DESCRIPTOR 必须是 me.bmax.apatch.display.${f}，两端不一致会导致 transact 全部失败`);
+    must(!!d && d[1] === `io.dshandroid.display.${f}`,
+      `${f} 的 DESCRIPTOR 必须是 io.dshandroid.display.${f}，两端不一致会导致 transact 全部失败`);
   }
 }
 
@@ -303,7 +303,7 @@ for (const f of SHARED) {
 // 这些是跨进程的字符串契约，不一致时不会编译失败：广播收不到、或收得到但 token 对不上，
 // 表现都是"启动超时"，而真因藏在名字里。
 {
-  const kt = code(read('app/src/main/java/me/bmax/apatch/dsh/DisplayServer.kt'));
+  const kt = code(read('app/src/main/java/io/dshandroid/dsh/DisplayServer.kt'));
   const java = code(read(`${SERVER_DIR}/Main.java`));
   const actions = [
     ['ACTION_BINDER_READY', '交接广播的 action'],
@@ -316,7 +316,7 @@ for (const f of SHARED) {
     must(!!inKt && !!inJava && inKt[1] === inJava[1],
       `${what}在 App 侧与服务端不一致：App=${inKt ? inKt[1] : '(缺)'}，服务端=${inJava ? inJava[1] : '(缺)'}`);
   }
-  must(/me\.bmax\.apatch\.display\.Main/.test(kt) && /public\s+class\s+Main\b/.test(java),
+  must(/io\.dshandroid\.display\.Main/.test(kt) && /public\s+class\s+Main\b/.test(java),
     'App 侧启动的入口类必须与服务端里的 Main 类同名');
   must(/dsh-display-server\.jar/.test(kt) && /ZipEntry\("classes\.dex"\)/.test(read('app/build.gradle.kts')),
     'App 侧读的 jar 名必须与构建产物的名字一致');
@@ -341,7 +341,7 @@ for (const f of SHARED) {
 // 拿着那句提示去查设备与提权通道，方向完全错，而真相只存在于 logcat 里。
 // 现在广播一到达就会留下 payloadNote，超时分支必须先看它，再看进程存活。
 {
-  const kt = read('app/src/main/java/me/bmax/apatch/dsh/DisplayServer.kt');
+  const kt = read('app/src/main/java/io/dshandroid/dsh/DisplayServer.kt');
   const startBody = kt.slice(kt.indexOf('fun start(ctx: Context): Result<IDisplayService>'));
   must(startBody.length > 0, '定位不到 start()（切片标记失效会让本段形同虚设）');
   must(/payloadNote\.get\(\)\?\.let/.test(startBody),
@@ -360,7 +360,7 @@ for (const f of SHARED) {
     '「读不出载荷」的提示必须点出真实成因（release 混淆改名 / proguard 缺 -keep），否则用户不知道该查什么');
   must(!/进程没起来/.test(noteBlock),
     '「读不出载荷」的提示不能再说成「进程没起来」——那正是本次要修的错误诊断');
-  must(/EXPECTED_CONTAINER\s*=\s*"me\.bmax\.apatch\.display\.DisplayBinderContainer"/.test(kt),
+  must(/EXPECTED_CONTAINER\s*=\s*"io\.dshandroid\.display\.DisplayBinderContainer"/.test(kt),
     '诊断文案里的类名必须写成字面量：`::class.java.name` 在 release 里会变成混淆后的名字，' +
     '正是要排查的那件事本身');
 }
@@ -397,10 +397,10 @@ for (const f of SHARED) {
     `${APP_PROTO_DIR}/IDisplayService.java`,
     `${APP_PROTO_DIR}/IDisplayVideoSink.java`,
     `${APP_PROTO_DIR}/DisplayBinderContainer.java`,
-    'app/src/main/java/me/bmax/apatch/dsh/DisplayServer.kt',
-    'app/src/main/java/me/bmax/apatch/dsh/DshDisplay.kt',
-    'app/src/main/java/me/bmax/apatch/dsh/DisplayVideoSink.kt',
-    'app/src/main/java/me/bmax/apatch/ui/screen/DisplayPreviewScreen.kt',
+    'app/src/main/java/io/dshandroid/dsh/DisplayServer.kt',
+    'app/src/main/java/io/dshandroid/dsh/DshDisplay.kt',
+    'app/src/main/java/io/dshandroid/dsh/DisplayVideoSink.kt',
+    'app/src/main/java/io/dshandroid/ui/screen/DisplayPreviewScreen.kt',
     `${SERVER_DIR}/Main.java`,
   ];
   for (const f of files) {
@@ -416,9 +416,9 @@ for (const f of SHARED) {
 // 少 capOf 就是 unknown_endpoint，少分派就是 404，少 isWriteRequest 就是读档位能动手。
 {
   // Cap 枚举已抽到 :core-kernel 的 NativeCap.kt（Checkpoint 2）。
-  const bridge = code(read('app/src/main/java/me/bmax/apatch/dsh/DshNativeBridge.kt') +
-    "\n" + read('core-kernel/src/main/java/me/bmax/apatch/dsh/NativeCap.kt'));
-  const disp = code(read('app/src/main/java/me/bmax/apatch/dsh/DshDisplay.kt'));
+  const bridge = code(read('app/src/main/java/io/dshandroid/dsh/DshNativeBridge.kt') +
+    "\n" + read('core-kernel/src/main/java/io/dshandroid/dsh/NativeCap.kt'));
+  const disp = code(read('app/src/main/java/io/dshandroid/dsh/DshDisplay.kt'));
 
   must(/DISPLAY\("display"\)/.test(bridge), 'Cap 枚举里必须有 DISPLAY("display")');
   must(/Cap\.SHELL,\s*Cap\.DISPLAY\s*->\s*PrivilegedShell\.reach/.test(bridge),
@@ -469,7 +469,7 @@ for (const f of SHARED) {
 // 另一半是送达：dsh-native 是 App 自己写进容器的。如果只在引导路径写，升级 App 而沿用旧 rootfs
 // 的用户永远拿不到新子命令。所以既要有"每次启动对一遍"的调用点，也要按内容比对再写。
 {
-  const rt = code((read('app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt') + "\n" + read('app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt') + "\n" + read('app/src/main/java/me/bmax/apatch/dsh/DshRuntimeScripts.kt')));
+  const rt = code((read('app/src/main/java/io/dshandroid/dsh/DshRuntime.kt') + "\n" + read('app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt') + "\n" + read('app/src/main/java/io/dshandroid/dsh/DshRuntimeScripts.kt')));
   const host = read('app/src/main/assets/dsh-folk-host.mjs');
 
   must(/cmd === 'display'/.test(rt), 'dsh-native CLI 必须有 display 子命令分支');
@@ -503,7 +503,7 @@ for (const f of SHARED) {
   must(callSites >= 2, `ensureFsBridgeCli() 只有 ${callSites} 处调用（定义之外一处都没有？）`);
   // 比较逻辑已搬进 DshRuntimeFiles.writeIfChanged（阶段 4 拆分），这里认「写入器里按内容比对」
   // 且 ensureFsBridgeCli 确实调它 —— 行为断言，不绑死在哪个函数里。
-  const writer = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeFiles.kt");
+  const writer = read("app/src/main/java/io/dshandroid/dsh/DshRuntimeFiles.kt");
   must(/readText\(\)\s*\}\s*\.getOrNull\(\)\s*==\s*text/.test(writer) &&
     /DshRuntimeFiles\.writeScript\(/.test(rt),
     'ensureFsBridgeCli 必须按内容比对再写（每次启动都会调用它，无脑重写会白磨盘）');
@@ -519,7 +519,7 @@ for (const f of SHARED) {
 // 做一次语法检查（与手动 `node --check` 同一件事）。
 {
   // 内嵌 CLI 已搬到同包 DshRuntimeScripts.kt（阶段 4 第二刀）。
-  const rt = read('app/src/main/java/me/bmax/apatch/dsh/DshRuntimeScripts.kt');
+  const rt = read('app/src/main/java/io/dshandroid/dsh/DshRuntimeScripts.kt');
   const marker = 'val NATIVE_CLI_SCRIPT = """';
   const at = rt.indexOf(marker);
   must(at >= 0, '找不到 NATIVE_CLI_SCRIPT（内嵌 CLI 的抽取标记失效了）');
@@ -571,8 +571,8 @@ for (const f of SHARED) {
 // 这一段是**唯一能替真机把关的地方**：解码与渲染的对错，本地既编不了也跑不了。所以这里
 // 只锁"错了会静默"的那几条不变量 —— 它们全是"看起来在工作、其实不对"的类型。
 {
-  const sink = read('app/src/main/java/me/bmax/apatch/dsh/DisplayVideoSink.kt');
-  const ui = read('app/src/main/java/me/bmax/apatch/ui/screen/DisplayPreviewScreen.kt');
+  const sink = read('app/src/main/java/io/dshandroid/dsh/DisplayVideoSink.kt');
+  const ui = read('app/src/main/java/io/dshandroid/ui/screen/DisplayPreviewScreen.kt');
 
   must(/:\s*IDisplayVideoSink\.Stub\(\)/.test(sink), 'DisplayVideoSink 必须是 IDisplayVideoSink.Stub 的实现');
   must(/"video\/avc"/.test(sink), '解码器必须按 H.264 (video/avc) 创建');
@@ -615,7 +615,7 @@ for (const f of SHARED) {
   // 入口可达：光有目的地、没人跳过去，等于没有。
   // 预览入口原先渲染在 FunctionSettings.kt 的原生能力列表里。能力列表搬进「权限管理 →
   // 分类」之后，入口跟着搬到分组页的虚拟屏卡片上 —— 位置变了，断言跟着搬，意图不变。
-  const caps = read('app/src/main/java/me/bmax/apatch/ui/screen/settings/PermissionCapsScreens.kt');
+  const caps = read('app/src/main/java/io/dshandroid/ui/screen/settings/PermissionCapsScreens.kt');
   must(/DisplayPreviewScreenDestination/.test(caps), '分组页必须能跳到预览（否则用户根本到不了）');
   must(/if \(cap == DshNativeBridge\.Cap\.DISPLAY\)[\s\S]{0,200}?dsh_display_preview_open/.test(caps),
     '预览入口必须挂在虚拟屏那一项上（挂到别的能力或每张卡都给一个都不对）');
@@ -629,8 +629,8 @@ for (const f of SHARED) {
 // 操作的那块（agent 在 13 上点，用户在看 14）。
 {
   const main = read(`${SERVER_DIR}/Main.java`);
-  const ds = read('app/src/main/java/me/bmax/apatch/dsh/DisplayServer.kt');
-  const preview = read('app/src/main/java/me/bmax/apatch/ui/screen/DisplayPreviewScreen.kt');
+  const ds = read('app/src/main/java/io/dshandroid/dsh/DisplayServer.kt');
+  const preview = read('app/src/main/java/io/dshandroid/ui/screen/DisplayPreviewScreen.kt');
 
   // 服务端：记下请求尺寸，并在 ensureDisplay 里真的复用
   must(/final int reqWidth;/.test(main) && /final int reqHeight;/.test(main) && /final int reqDpi;/.test(main),
@@ -668,10 +668,10 @@ for (const f of SHARED) {
 // 必须只在服务端活着时才去摘 sink。任何一条反了，表现都是"画面不出现"或
 // "服务端被莫名其妙拉起来"，而这两种在编译期都不会报错。
 {
-  const mirror = read('app/src/main/java/me/bmax/apatch/dsh/DisplayMirror.kt');
-  const ds = read('app/src/main/java/me/bmax/apatch/dsh/DisplayServer.kt');
-  const preview = read('app/src/main/java/me/bmax/apatch/ui/screen/DisplayPreviewScreen.kt');
-  const env = read('app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt');
+  const mirror = read('app/src/main/java/io/dshandroid/dsh/DisplayMirror.kt');
+  const ds = read('app/src/main/java/io/dshandroid/dsh/DisplayServer.kt');
+  const preview = read('app/src/main/java/io/dshandroid/ui/screen/DisplayPreviewScreen.kt');
+  const env = read('app/src/main/java/io/dshandroid/dsh/DshEnv.kt');
   const manifest = read('app/src/main/AndroidManifest.xml');
 
   // 悬浮窗是特殊权限，不声明就根本加不了窗口
@@ -712,7 +712,7 @@ for (const f of SHARED) {
   //
   // 曾经只挂在 startSession 上，于是 agent 显式用 `--display N` 继续操作已有屏时窗口从不出现
   // （那条路不建会话）。用户看到的就是「agent 在用虚拟屏，可什么都没弹出来」。
-  const display = read('app/src/main/java/me/bmax/apatch/dsh/DshDisplay.kt');
+  const display = read('app/src/main/java/io/dshandroid/dsh/DshDisplay.kt');
   must(/fun handle\([\s\S]{0,900}?DisplayMirror\.onAgentUse\(ctx\)/.test(display),
     'display 命令的总出口要同步小窗（含带 --display N 直接用已有屏那条路）');
   must(/path != "\/native\/display\/status"/.test(display),
@@ -798,7 +798,7 @@ for (const f of SHARED) {
     `截图/点击/滑动/按键/启动 五个端点都要走 displayOfOrError（找到 ${resolved} 处）`);
 
   // ── 卡顿要能落到数字上 ──
-  const sink = read('app/src/main/java/me/bmax/apatch/dsh/DisplayVideoSink.kt');
+  const sink = read('app/src/main/java/io/dshandroid/dsh/DisplayVideoSink.kt');
   must(/queuedFrames/.test(sink) && /droppedQueueFull/.test(sink) && /decodedFrames/.test(sink),
     '解码侧要记 入队/丢帧/解码 三个计数（"卡"无法据此判断就只能靠猜）');
   must(/waitSumMs/.test(sink) && /pendingStamps/.test(sink),
@@ -825,7 +825,7 @@ for (const f of SHARED) {
     '小窗要把这行数字显示出来（控制条可见时）');
 
   // 用户在设置里关掉开关时也要立刻收起，而不是"下次建屏才生效"
-  const capsUi = read('app/src/main/java/me/bmax/apatch/ui/screen/settings/PermissionCapsScreens.kt');
+  const capsUi = read('app/src/main/java/io/dshandroid/ui/screen/settings/PermissionCapsScreens.kt');
   must(/DisplayMirror\.onServerGone\(\)/.test(capsUi), '关掉开关要立刻收起小窗');
   must(/DisplayMirror\.setEnabled\(/.test(capsUi), '设置页的开关要真的落盘');
   must(/ACTION_MANAGE_OVERLAY_PERMISSION/.test(capsUi),
@@ -872,7 +872,7 @@ for (const f of SHARED) {
     /setViewTreeSavedStateRegistryOwner\(lo\)/.test(mirror),
     'ComposeView 必须装齐三个 view-tree owner（缺一个就跑不起来）');
   must(/OverlayLifecycleOwner/.test(mirror), '并且要有对应的 owner 实现');
-  const ownerSrc = read('app/src/main/java/me/bmax/apatch/dsh/OverlayLifecycleOwner.kt');
+  const ownerSrc = read('app/src/main/java/io/dshandroid/dsh/OverlayLifecycleOwner.kt');
   must(/LifecycleOwner/.test(ownerSrc) && /ViewModelStoreOwner/.test(ownerSrc) &&
     /SavedStateRegistryOwner/.test(ownerSrc),
     'OverlayLifecycleOwner 要实现三个接口');
@@ -1082,7 +1082,7 @@ if (jarArgAt >= 0) {
 // 服务端实现、宿主侧包装、以及界面。所以下面逐层钉住 —— 只查"有 listDisplays 这个方法"
 // 是不够的（那正是"加了接口没加 onTransact"能蒙混过关的查法）。
 {
-  const svcJava = read('app/src/main/java/me/bmax/apatch/display/IDisplayService.java');
+  const svcJava = read('app/src/main/java/io/dshandroid/display/IDisplayService.java');
   must(/String listDisplays\(\) throws RemoteException;/.test(svcJava), 'AIDL 接口声明了 listDisplays');
   must(/static final int TRANSACTION_listDisplays = IBinder\.FIRST_CALL_TRANSACTION \+ 14;/.test(svcJava),
     'listDisplays 有独立的事务号（与已有 14 个方法不能撞）');
@@ -1091,7 +1091,7 @@ if (jarArgAt >= 0) {
   must(/public String listDisplays\(\) throws RemoteException \{[\s\S]{0,400}?remote\.transact\(TRANSACTION_listDisplays/.test(svcJava),
     'Proxy 里真的发起了 listDisplays 事务（三处缺一处 = 运行时崩溃或空结果）');
 
-  const main = read('displayserver/src/main/java/me/bmax/apatch/display/Main.java');
+  const main = read('displayserver/src/main/java/io/dshandroid/display/Main.java');
   const listAt = main.indexOf('public String listDisplays()');
   const listEnd = listAt < 0 ? -1 : main.indexOf('@Override', listAt + 10);
   const listBody = listAt < 0 ? '' : main.slice(listAt, listEnd > 0 ? listEnd : listAt + 1500);
@@ -1106,7 +1106,7 @@ if (jarArgAt >= 0) {
     'launchApp 记下"这块屏上跑的是谁"（管理页最有用的那一栏；不记就只能显示未知）');
   must(/volatile String lastPackage = ""/.test(main), 'lastPackage 是 volatile 且默认空串');
 
-  const dsTab = read('app/src/main/java/me/bmax/apatch/dsh/DisplayServer.kt');
+  const dsTab = read('app/src/main/java/io/dshandroid/dsh/DisplayServer.kt');
   const hostAt = dsTab.indexOf('fun listDisplays(): Result<List<DisplayInfo>>');
   const hostEnd = hostAt < 0 ? -1 : dsTab.indexOf('\n    }', hostAt);
   const hostBody = hostAt < 0 ? '' : dsTab.slice(hostAt, hostEnd > 0 ? hostEnd : hostAt + 1200);
@@ -1123,7 +1123,7 @@ if (jarArgAt >= 0) {
   must(attachBody.length > 0 && !/session = /.test(attachBody),
     'attachDisplay 不许改写"当前会话"（看一眼别的屏不该把 agent 的下一条命令改道）');
 
-  const manage = read('app/src/main/java/me/bmax/apatch/ui/screen/DisplayManageScreen.kt');
+  const manage = read('app/src/main/java/io/dshandroid/ui/screen/DisplayManageScreen.kt');
   must(/@Destination<RootGraph>/.test(manage) && /fun DisplayManageScreen\(/.test(manage),
     '管理页是一个真的可导航的目的地');
   must(/DisplayServer\.listDisplays\(\)/.test(manage), '管理页列出的是服务端里活着的屏');
@@ -1138,7 +1138,7 @@ if (jarArgAt >= 0) {
   must(/DisplayServer\.stop\(context\)/.test(manage),
     '确认之后才走 pkill 整个服务端');
 
-  const preview = read('app/src/main/java/me/bmax/apatch/ui/screen/DisplayPreviewScreen.kt');
+  const preview = read('app/src/main/java/io/dshandroid/ui/screen/DisplayPreviewScreen.kt');
   must(/fun DisplayPreviewScreen\(navigator: DestinationsNavigator, displayId: Int\? = null\)/.test(preview),
     '预览页能接收一个可选的 displayId');
   must(/if \(wanted > 0\) \{\n\s+DisplayServer\.attachDisplay\(context, wanted\)/.test(preview),
@@ -1146,10 +1146,10 @@ if (jarArgAt >= 0) {
   // 局部状态不能与参数同名：同名会把参数藏掉，于是"指定 id"这条分支永远走不到（且编译不报错）
   must(/var sessionId by remember \{ mutableStateOf\(-1\) \}/.test(preview) && !/var displayId by remember/.test(preview),
     '局部状态叫 sessionId，不与 displayId 参数同名（同名 = 参数被藏掉，"指定 id"永远不生效）');
-  must(/navigator\.navigate\(DisplayPreviewScreenDestination\(null\)\)/.test(read('app/src/main/java/me/bmax/apatch/ui/screen/settings/PermissionCapsScreens.kt')),
+  must(/navigator\.navigate\(DisplayPreviewScreenDestination\(null\)\)/.test(read('app/src/main/java/io/dshandroid/ui/screen/settings/PermissionCapsScreens.kt')),
     '既有的"打开预览"入口显式传 null（本仓对可选导航参数的既有写法）');
 
-  const capsSrc = read('app/src/main/java/me/bmax/apatch/ui/screen/settings/PermissionCapsScreens.kt');
+  const capsSrc = read('app/src/main/java/io/dshandroid/ui/screen/settings/PermissionCapsScreens.kt');
   must(/onOpenDisplayManage = \{ navigator\.navigate\(DisplayManageScreenDestination\)( \{ launchSingleTop = true \})? \}/.test(capsSrc),
     '虚拟屏卡片上有管理页入口，并真的接上导航');
   must(/TextButton\(onClick = onOpenDisplayManage\)/.test(capsSrc),
@@ -1161,7 +1161,7 @@ if (jarArgAt >= 0) {
 // 服务端以 uid 0/2000 单独起进程。没通道时过去的形态是"进去只看到一行启动失败"，这个弹窗
 // 必须说清"还差哪一步"并给一个去处 —— 所以下面钉的是原因映射、判定依据、以及两处真的弹。
 {
-  const guide = read('app/src/main/java/me/bmax/apatch/ui/component/DisplayChannelGuide.kt');
+  const guide = read('app/src/main/java/io/dshandroid/ui/component/DisplayChannelGuide.kt');
   must(/internal fun displayChannelReady\(context: Context\): Boolean =\s*\n?\s*PrivilegedShell\.reach\(context\)\?\.usable == true/.test(guide),
     '判定依据是一条就绪的提权通道（reach().usable），不是某个 Android 权限');
   must(/REASON_ROOT_UNVERIFIED[\s\S]{0,400}?REASON_SHIZUKU_UNAUTHORIZED[\s\S]{0,200}?REASON_ADB_UNPAIRED/.test(guide),
@@ -1182,8 +1182,8 @@ if (jarArgAt >= 0) {
   must(/dismissButton = \{\s*\n\s*Row \{/.test(guide),
     '重新检测与取消并排摆在 dismissButton 那一行（AlertDialog 只给两个位置，第三个要自己排）');
 
-  const preview = read('app/src/main/java/me/bmax/apatch/ui/screen/DisplayPreviewScreen.kt');
-  must(/import me\.bmax\.apatch\.ui\.component\.DisplayChannelGuideDialog/.test(preview) &&
+  const preview = read('app/src/main/java/io/dshandroid/ui/screen/DisplayPreviewScreen.kt');
+  must(/import io\.dshandroid\.ui\.component\.DisplayChannelGuideDialog/.test(preview) &&
     /DisplayChannelGuideDialog\(\s*\n\s*visible = guide,/.test(preview),
     '预览页真的挂了那个弹窗（不是写了个没人用的组件）');
   // 进这一页要判一次通道（没有通道时后面每一步都只会"启动失败"）。

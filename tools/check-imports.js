@@ -93,27 +93,27 @@ const KNOWN = {
   FontFamily: 'androidx.compose.ui.text.font.FontFamily',
   FontWeight: 'androidx.compose.ui.text.font.FontWeight',
   // 本项目里经常忘了 import 的对象
-  DshAppDataSnapshot: 'me.bmax.apatch.dsh.backup.DshAppDataSnapshot',
-  DshConfigBackup: 'me.bmax.apatch.dsh.backup.DshConfigBackup',
-  DshAppData: 'me.bmax.apatch.dsh.backup.DshAppData',
-  BackupLogManager: 'me.bmax.apatch.dsh.BackupLogManager',
-  getSafeDownloadsDir: 'me.bmax.apatch.dsh.getSafeDownloadsDir',
-  DshImportWizard: 'me.bmax.apatch.dsh.DshImportWizard',
+  DshAppDataSnapshot: 'io.dshandroid.dsh.backup.DshAppDataSnapshot',
+  DshConfigBackup: 'io.dshandroid.dsh.backup.DshConfigBackup',
+  DshAppData: 'io.dshandroid.dsh.backup.DshAppData',
+  BackupLogManager: 'io.dshandroid.dsh.BackupLogManager',
+  getSafeDownloadsDir: 'io.dshandroid.dsh.getSafeDownloadsDir',
+  DshImportWizard: 'io.dshandroid.dsh.DshImportWizard',
   // 已迁 :ext-backup（Checkpoint 3）。
-  DshBackupArchive: 'me.bmax.apatch.dsh.backup.DshBackupArchive',
-  DshBackupCrypto: 'me.bmax.apatch.dsh.backup.DshBackupCrypto',
-  DshCloudBackup: 'me.bmax.apatch.dsh.backup.DshCloudBackup',
-  ExportPlan: 'me.bmax.apatch.dsh.backup.ExportPlan',
-  BackupScope: 'me.bmax.apatch.dsh.backup.BackupScope',
+  DshBackupArchive: 'io.dshandroid.dsh.backup.DshBackupArchive',
+  DshBackupCrypto: 'io.dshandroid.dsh.backup.DshBackupCrypto',
+  DshCloudBackup: 'io.dshandroid.dsh.backup.DshCloudBackup',
+  ExportPlan: 'io.dshandroid.dsh.backup.ExportPlan',
+  BackupScope: 'io.dshandroid.dsh.backup.BackupScope',
   // 已迁 :ext-display。
-  DisplayServer: 'me.bmax.apatch.dsh.display.DisplayServer',
-  DisplayMirror: 'me.bmax.apatch.dsh.display.DisplayMirror',
-  DisplayVideoSink: 'me.bmax.apatch.dsh.display.DisplayVideoSink',
+  DisplayServer: 'io.dshandroid.dsh.display.DisplayServer',
+  DisplayMirror: 'io.dshandroid.dsh.display.DisplayMirror',
+  DisplayVideoSink: 'io.dshandroid.dsh.display.DisplayVideoSink',
   // 已迁 :ext-userscripts（Checkpoint 2）。
-  Userscripts: 'me.bmax.apatch.dsh.userscripts.Userscripts',
-  WebScripts: 'me.bmax.apatch.dsh.userscripts.WebScripts',
-  ScriptMarket: 'me.bmax.apatch.dsh.userscripts.ScriptMarket',
-  ThemeManager: 'me.bmax.apatch.ui.theme.ThemeManager',
+  Userscripts: 'io.dshandroid.dsh.userscripts.Userscripts',
+  WebScripts: 'io.dshandroid.dsh.userscripts.WebScripts',
+  ScriptMarket: 'io.dshandroid.dsh.userscripts.ScriptMarket',
+  ThemeManager: 'io.dshandroid.ui.theme.ThemeManager',
 };
 let bad = 0;
 for (const f of FILES) {
@@ -265,14 +265,14 @@ if (INTERNAL_TYPES.size > 0) {
 }
 // ── R 引用检查 ───────────────────────────────────────────────────────────
 //
-// 为什么单列这一条：`R.string.xxx` 用了却没 import `me.bmax.apatch.R` 时，Kotlin 只会报
+// 为什么单列这一条：`R.string.xxx` 用了却没 import `io.dshandroid.R` 时，Kotlin 只会报
 // 「Unresolved reference 'R'」—— 而且是在**编译期**才报。本地只有词法门禁（查括号配平），
 // 抓不到它，于是每个新文件都可能重犯一次。这一轮已经踩过两次（ExtensionApi、NativeCapCatalog）。
 //
 // 判据要排除三种「不需要 import」的情形：
-//   1. 文件本来就在 me.bmax.apatch 包下（同包，R 可见）；
-//   2. 已经 import 了 me.bmax.apatch.R；
-//   3. 用的是全限定名 me.bmax.apatch.R.xxx。
+//   1. 文件本来就在 io.dshandroid 包下（同包，R 可见）；
+//   2. 已经 import 了 io.dshandroid.R；
+//   3. 用的是全限定名 io.dshandroid.R.xxx。
 {
   let rBad = 0;
   for (const f of FILES) {
@@ -285,12 +285,12 @@ if (INTERNAL_TYPES.size > 0) {
       .replace(/\/\*[\s\S]*?\*\//g, '');
     const pkgMatch = src.match(/^package\s+([\w.]+)/m);
     const pkg = pkgMatch ? pkgMatch[1] : '';
-    const inRootPkg = pkg === 'me.bmax.apatch';
-    const imported = /^import\s+me\.bmax\.apatch\.R$/m.test(src);
-    const qualified = /me\.bmax\.apatch\.R\./.test(code);
+    const inRootPkg = pkg === 'io.dshandroid';
+    const imported = /^import\s+io\.dshandroid\.R$/m.test(src);
+    const qualified = /io\.dshandroid\.R\./.test(code);
     const bareUse = /(?<![\w.])R\.(string|drawable|id|raw|plurals|array|color|xml|anim|style|layout)\b/.test(code);
     if (bareUse && !inRootPkg && !imported && !qualified) {
-      console.log('导入: ' + f.split('/').pop() + ' 用了 R.xxx 但没 import me.bmax.apatch.R（编译期才会报 Unresolved reference）');
+      console.log('导入: ' + f.split('/').pop() + ' 用了 R.xxx 但没 import io.dshandroid.R（编译期才会报 Unresolved reference）');
       rBad++;
     }
   }

@@ -37,7 +37,7 @@ on:
         required: false
         default: ''
       min_app_version:
-        description: 'Minimum DSH-Folk app version required by this runtime (empty = take baseVersionName() from build.gradle.kts; none = no requirement)'
+        description: 'Minimum DSH app version required by this runtime (empty = take baseVersionName() from build.gradle.kts; none = no requirement)'
         required: false
         default: ''
       publish:
@@ -164,7 +164,7 @@ jobs:
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" \
               --title "DSH runtime (${{ inputs.channel }})" \
-              --notes "Rolling ${{ inputs.channel }} container runtime for DSH-Folk. Assets are replaced in place; each metadata*.json describes the matching rootfs*.tar.gz." \
+              --notes "Rolling ${{ inputs.channel }} container runtime for DSH. Assets are replaced in place; each metadata*.json describes the matching rootfs*.tar.gz." \
               --latest=false
           fi
           if [ "$ARCH" = "arm64" ]; then

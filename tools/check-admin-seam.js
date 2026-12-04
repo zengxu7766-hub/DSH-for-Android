@@ -27,8 +27,8 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
-const SEAM_DIR = path.join(ROOT, "ext-api/src/main/java/me/bmax/apatch/dsh/ext/seam");
-const HOST_DIR = path.join(ROOT, "app/src/main/java/me/bmax/apatch/dsh/ext/seam");
+const SEAM_DIR = path.join(ROOT, "ext-api/src/main/java/io/dshandroid/dsh/ext/seam");
+const HOST_DIR = path.join(ROOT, "app/src/main/java/io/dshandroid/dsh/ext/seam");
 
 let n = 0;
 let bad = 0;

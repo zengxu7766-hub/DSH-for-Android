@@ -15,7 +15,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
-const SRC = path.join(ROOT, "app/src/main/java/me/bmax/apatch");
+const SRC = path.join(ROOT, "app/src/main/java/io/dshandroid");
 
 // Activity / Composable 的 Context 本来就带应用内语言，getString 是对的。
 // 这里列的是**例外**：确实持有 Activity Context、或本身就是 Activity 的文件。

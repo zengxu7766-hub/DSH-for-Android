@@ -16,10 +16,10 @@ const root = path.resolve(__dirname, '..');
 const read = (p) => require("./_paths.js").read(p);
 const must = (c, m) => { if (!c) errors.push(m); };
 
-const extractor = read('app/src/main/java/me/bmax/apatch/dsh/TarGzipExtractor.java');
-const installer = read('app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstaller.kt');
-const env = read('app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt');
-const runtime = read('app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt');
+const extractor = read('app/src/main/java/io/dshandroid/dsh/TarGzipExtractor.java');
+const installer = read('app/src/main/java/io/dshandroid/dsh/DshRuntimeInstaller.kt');
+const env = read('app/src/main/java/io/dshandroid/dsh/DshEnv.kt');
+const runtime = read('app/src/main/java/io/dshandroid/dsh/DshRuntime.kt');
 const backupRules = read('app/src/main/res/xml/backup_rules.xml');
 const extractionRules = read('app/src/main/res/xml/data_extraction_rules.xml');
 
@@ -94,7 +94,7 @@ must(/if \(id != "proroot" && id != "chroot"\) return false/.test(body),
 //   b. 兜底**仍然在**（预警不能替换兜底：空间可能在预警之后被别的应用占掉）；
 //   c. 预警与兜底用**同一个**余量系数（各写一个 4 会漂成「预检说够、兜底说不够」）。
 {
-  const install = read('app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt');
+  const install = read('app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt');
 
   must(/internal const val RUNTIME_SPACE_FACTOR = 4L/.test(installer),
     '缺 RUNTIME_SPACE_FACTOR：预警与兜底各写一个魔数迟早漂');
@@ -135,7 +135,7 @@ must(/if \(id != "proroot" && id != "chroot"\) return false/.test(body),
 
 // ---- 7. H6：bugreport 采集前的空间预检 ----
 {
-  const logEvent = read('app/src/main/java/me/bmax/apatch/util/LogEvent.kt');
+  const logEvent = read('app/src/main/java/io/dshandroid/util/LogEvent.kt');
   must(/internal const val BUGREPORT_MIN_FREE_BYTES/.test(logEvent),
     '缺 BUGREPORT_MIN_FREE_BYTES：采集没有空间门槛');
   must(/internal fun bugreportFreeBytes\(context: Context\): Long = runCatching/.test(logEvent),

@@ -54,7 +54,7 @@ apksign {
 }
 
 android {
-    namespace = "me.bmax.apatch"
+    namespace = "io.dshandroid"
     signingConfigs {
         create("release") {
             storeFile = file(keystoreProperties.getProperty("KEYSTORE_FILE") ?: "debug.keystore")
@@ -103,14 +103,14 @@ android {
     }
 
     defaultConfig {
-        applicationId = "top.funcun.dshfolk"
+        applicationId = "io.dshandroid.app"
         minSdk = androidMinSdkVersion
         targetSdk = androidTargetSdkVersion
         versionCode = managerVersionCode
         versionName = managerVersionName
         buildConfigField("boolean", "DEBUG_FAKE_ROOT", localProperties.getProperty("debug.fake_root", "false"))
 
-        base.archivesName = "DSH-Folk_${managerVersionCode}_${managerVersionName}_on_${branchName}"
+        base.archivesName = "DSH_${managerVersionCode}_${managerVersionName}_on_${branchName}"
     }
 
     // 按 ABI 拆包，不出 universal APK。
@@ -178,14 +178,14 @@ android {
 // tag 与 BuildConfig.VERSION_NAME 比较，改动它会让自比较失准。
 val abiVersionOffsets = mapOf("arm64-v8a" to 1, "x86_64" to 2)
 
-// debug 用独立包名，与 release（top.funcun.dshfolk）共存，可同时安装测试。
+// debug 用独立包名，与 release（io.dshandroid.app）共存，可同时安装测试。
 // buildType 上没有 applicationId 全量覆盖（只有 applicationIdSuffix，会产生
-// .dshfolk.debug 而不是要求的 folkpatch.debug），所以走 variant API 直接改。
+// .app.debug 而不是要求的 folkpatch.debug），所以走 variant API 直接改。
 // manifest 的 provider authority 都写 ${applicationId}，代码里也一律用
 // context.packageName / BuildConfig.APPLICATION_ID 拼，会自动跟随新包名。
 androidComponents {
     onVariants(selector().withBuildType("debug")) { variant ->
-        variant.applicationId.set("top.funcun.folkpatch.debug")
+        variant.applicationId.set("io.dshandroid.app.debug")
     }
     onVariants { variant ->
         for (output in variant.outputs) {

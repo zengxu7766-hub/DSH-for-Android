@@ -75,11 +75,11 @@ function stripXmlComments(src) {
   return out;
 }
 
-const SERVICE = "app/src/main/java/me/bmax/apatch/dsh/DshShizukuShellService.kt";
-const CLIENT = "app/src/main/java/me/bmax/apatch/dsh/DshShizukuShell.kt";
+const SERVICE = "app/src/main/java/io/dshandroid/dsh/DshShizukuShellService.kt";
+const CLIENT = "app/src/main/java/io/dshandroid/dsh/DshShizukuShell.kt";
 // AIDL 已迁入 :core-kernel（Checkpoint 1）：Shizuku 用户服务是全仓共用的 IPC 契约，
 // 放底层才能让 DshShizukuShell 随之下沉。
-const AIDL = "core-kernel/src/main/aidl/me/bmax/apatch/dsh/IDshShellService.aidl";
+const AIDL = "core-kernel/src/main/aidl/io/dshandroid/dsh/IDshShellService.aidl";
 const MANIFEST = "app/src/main/AndroidManifest.xml";
 const PROGUARD = "app/proguard-rules.pro";
 
@@ -137,7 +137,7 @@ must(/\.version\(\s*\d+\s*\)/.test(cli),
 must(/\.daemon\(/.test(cli), "UserServiceArgs 应显式设 daemon（决定用户服务是否常驻）");
 // release 变体 isMinifyEnabled=true，而这个类要被**另一个进程反射实例化**，
 // 应用侧没有静态引用，R8 会把它删掉或改名。row 里少一条 keep 规则，release 就凭空失效。
-must(/-keep\s+class\s+me\.bmax\.apatch\.dsh\.DshShizukuShellService\s*\{[\s\S]{0,120}?<init>\(\)/.test(proguard),
+must(/-keep\s+class\s+io\.dshandroid\.dsh\.DshShizukuShellService\s*\{[\s\S]{0,120}?<init>\(\)/.test(proguard),
   "proguard 必须 keep 这个类**及其无参构造**（否则 release 里它会被 R8 删掉或改名）");
 {
   const minify = fs.readFileSync("app/build.gradle.kts", "utf8");

@@ -18,7 +18,7 @@ its configuration intentionally omits `canRetrieveWindowContent` (that is the ca
 and it subscribes only to the lowest-frequency event type, `typeWindowStateChanged` — subscribing to no events causes some ROMs to treat it as an invalid
 service and not display it. Its sole reason for existing is the fact that “the system will rebind it.”
 
-**You will see two DSH-Folk accessibility toggles in the system**, and they are not the same thing: the one above (`DshAutostartService`) exists only to be bound
+**You will see two DSH accessibility toggles in the system**, and they are not the same thing: the one above (`DshAutostartService`) exists only to be bound
 by the system and deliberately has no screen-reading permission; the other one (`DshA11yService`) belongs to the native bridge's **accessibility capability** and does
 enable `canRetrieveWindowContent`. They are separate because a user who turned accessibility on for boot autostart should not silently hand over “can read the content
 on your screen” along with it. They do not affect each other and can each be turned off independently.

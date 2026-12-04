@@ -1,6 +1,6 @@
 #!/system/bin/sh
 #
-# DSH-Folk autostart (rev __REV__) — installed by the app, safe to delete by hand.
+# DSH autostart (rev __REV__) — installed by the app, safe to delete by hand.
 #
 # Lives in the root manager's service.d, so it runs as root in late_start. That is
 # long before the system has finished booting: at this point ActivityManager may not
@@ -19,7 +19,7 @@
 PATH=/system/bin:/system/xbin:/vendor/bin:$PATH
 export PATH
 
-TAG=DSH-Folk-Autostart
+TAG=DSH-Autostart
 CMP=__PKG__/__SERVICE__
 ACT=__ACTION__
 

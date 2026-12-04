@@ -1,18 +1,18 @@
 <div align="center">
 
-# DSH-Folk
+# DSH
 
 [简体中文](./README.md) | [English](./README.en.md)
 
 **在 Android 上运行 DeepSeek Harness 的启动器**
 
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg?logo=gnu)](./LICENSE)
-[![Build](https://github.com/DSH-Folk/DSH-Folk/actions/workflows/build.yml/badge.svg)](https://github.com/DSH-Folk/DSH-Folk/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/DSH-Folk/DSH-Folk?logo=github)](https://github.com/DSH-Folk/DSH-Folk/releases/latest)
+[![Build](https://github.com/zengxu7766-hub/DSH-for-Android/actions/workflows/build.yml/badge.svg)](https://github.com/zengxu7766-hub/DSH-for-Android/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/DSH/DSH?logo=github)](https://github.com/zengxu7766-hub/DSH-for-Android/releases/latest)
 
 </div>
 
-DSH-Folk 将 [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh)（基于 Node.js 的编码 Agent CLI）封装为开箱即用的 Android 应用：首次启动按设备架构（`arm64-v8a` / `x86_64`）下载 Linux 容器运行时，通过 proot / proroot 启动 `dsh web`，并提供原生 WebUI、终端、插件商店、自动化工作流与扩展支持。
+DSH 将 [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh)（基于 Node.js 的编码 Agent CLI）封装为开箱即用的 Android 应用：首次启动按设备架构（`arm64-v8a` / `x86_64`）下载 Linux 容器运行时，通过 proot / proroot 启动 `dsh web`，并提供原生 WebUI、终端、插件商店、自动化工作流与扩展支持。
 
 无需 root 或 Termux 即可使用；若设备已配置 root、Shizuku 或无线 ADB，可按需启用对应的特权能力。
 
@@ -67,12 +67,12 @@ root / Shizuku / 无线 ADB 均为可选项且默认关闭，可在 **设置 →
 
 ## 安装
 
-前往 [Releases](https://github.com/DSH-Folk/DSH-Folk/releases/latest) 下载对应架构的 APK（附 `.sha256` 校验文件）：
+前往 [Releases](https://github.com/zengxu7766-hub/DSH-for-Android/releases/latest) 下载对应架构的 APK（附 `.sha256` 校验文件）：
 
-- `DSH-Folk-<版本>-arm64-v8a.apk`：绝大多数手机与平板
-- `DSH-Folk-<版本>-x86_64.apk`：Android 模拟器、Android-x86、ChromeOS
+- `DSH-<版本>-arm64-v8a.apk`：绝大多数手机与平板
+- `DSH-<版本>-x86_64.apk`：Android 模拟器、Android-x86、ChromeOS
 
-开发构建可在 [Actions](https://github.com/DSH-Folk/DSH-Folk/actions/workflows/build.yml) 的成功记录中下载工件。
+开发构建可在 [Actions](https://github.com/zengxu7766-hub/DSH-for-Android/actions/workflows/build.yml) 的成功记录中下载工件。
 
 应用更新通道可在 **设置 → 常规 → 更新通道** 切换（正式版 / Beta / Alpha）；容器运行时更新通道在运行时版本菜单中独立设置。应用内更新支持多镜像测速、断点续传与 `.sha256` 完整性校验。
 
@@ -117,7 +117,7 @@ tools/              CI 静态门禁与跨模块边界检查脚本
 docs/               分主题技术文档
 ```
 
-内部 Kotlin 包名保持 `me.bmax.apatch`（`applicationId` 为 `top.funcun.dshfolk`），以保持对 FolkPatch 主题与历史配置文件的向后兼容。
+内部 Kotlin 包名保持 `io.dshandroid`（`applicationId` 为 `io.dshandroid.app`），以保持对 FolkPatch 主题与历史配置文件的向后兼容。
 
 ## 致谢
 
@@ -134,7 +134,7 @@ docs/               分主题技术文档
 - [Genymobile/scrcpy](https://github.com/Genymobile/scrcpy) — 虚拟显示创建与输入注入原理参考（Apache-2.0）
 - [Operit](https://github.com/AAswordman/Operit) — `displayserver/` 移植自其 `tools/shower`，悬浮窗交互参考其 `VirtualDisplayOverlay`（LGPL-3.0）
 
-> `displayserver/` 移植自 [Operit](https://github.com/AAswordman/Operit)（LGPL-3.0，源自 Apache-2.0 的 [scrcpy](https://github.com/Genymobile/scrcpy)），包名调整为 `me.bmax.apatch.display` 并移除无关界面，按 GPLv3 要求随本仓库完整开源。
+> `displayserver/` 移植自 [Operit](https://github.com/AAswordman/Operit)（LGPL-3.0，源自 Apache-2.0 的 [scrcpy](https://github.com/Genymobile/scrcpy)），包名调整为 `io.dshandroid.display` 并移除无关界面，按 GPLv3 要求随本仓库完整开源。
 
 ## 许可证
 
@@ -147,4 +147,4 @@ LINUX DO 开源社区 | [linux.do](https://linux.do)
 ## 交流
 
 - QQ 群：[1109060326](https://qm.qq.com/q/t7HDoR5ACk)
-- Issues：https://github.com/DSH-Folk/DSH-Folk/issues
+- Issues：https://github.com/zengxu7766-hub/DSH-for-Android/issues

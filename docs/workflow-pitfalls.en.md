@@ -1,6 +1,6 @@
 # Automation Workflows: Developer Notes and Pitfalls
 
-This document is for **people changing the workflow feature in DSH-Folk** (and for users who want
+This document is for **people changing the workflow feature in DSH** (and for users who want
 agents to produce reliable results). It does not restate the DSL — that is the job of
 `dsh-workflow --help` and `samples` — it records **the traps we actually hit**, especially the
 ones where "the code looks right but the behaviour is wrong".

@@ -66,8 +66,8 @@ function between(src, startMarker, endMarker) {
   return j < 0 ? src.slice(i) : src.slice(i, j);
 }
 
-const market = codeOf(read("app/src/main/java/me/bmax/apatch/dsh/ext/ExtensionMarket.kt"));
-const sheet = codeOf(read("app/src/main/java/me/bmax/apatch/ui/component/ExtensionMarketSheet.kt"));
+const market = codeOf(read("app/src/main/java/io/dshandroid/dsh/ext/ExtensionMarket.kt"));
+const sheet = codeOf(read("app/src/main/java/io/dshandroid/ui/component/ExtensionMarketSheet.kt"));
 
 console.log("\n── 1. 「可更新」的判据 ──");
 

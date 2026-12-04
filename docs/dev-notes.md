@@ -363,7 +363,7 @@ tag 里没有它，光看 tag 只能当完整版。
 
 预装插件时 pnpm 会刷一屏 `missing peer …` 警告，这是**预期的**：`@deepseek-ai/dsh-*`、`react`
 这些 peer 由 dsh 自己解析，从不装进 profile 的 `node_modules`（装进去反而会与宿主版本打架）。
-判断预装成没成看每个插件末尾的「预装完成 <包名>」与 `[DSH-Folk-exit] 0`，不是看这些警告。
+判断预装成没成看每个插件末尾的「预装完成 <包名>」与 `[DSH-exit] 0`，不是看这些警告。
 
 日志里 `dsh web: http://127.0.0.1:3080/?token=…` 那行是给 App 打开 WebUI 用的令牌，等同于这个实例
 的密码（局域网访问默认关闭，所以只在本机可达）—— 贴日志求助前记得把它删掉。
@@ -372,11 +372,11 @@ tag 里没有它，光看 tag 只能当完整版。
 「Update available! 10.x → 12.x」会把用户引向 `pnpm add -g pnpm`，而 12.x 正是因为没有可执行的
 启动器而被撤掉的那个版本。
 
-应用测试版由 **Build DSH-Folk beta** 工作流发布（`workflow_dispatch`，填一个目标版本号如 `1.8.1`），
+应用测试版由 **Build DSH beta** 工作流发布（`workflow_dispatch`，填一个目标版本号如 `1.8.1`），
 tag 形如 `v1.8.1-beta.7`，标了 GitHub 的 prerelease。几个刻意的选择：
 
 - **测试版用 release 变体 + 正式版的签名**，不是 debug 包。debug 变体的包名是
-  `top.funcun.folkpatch.debug`（一个能与正式版共存的独立应用），装上它不是「升级」而是多一个
+  `io.dshandroid.app.debug`（一个能与正式版共存的独立应用），装上它不是「升级」而是多一个
   图标；debug 签名也压根覆盖不了正式版。测试版必须能原地替换正式版，否则这条通道毫无意义。
 - **versionCode 用目标正式版的号**（`1.8.1` → `10801`），不加 beta 偏移。它必须大于当前正式版
   （否则 `compareVersions` 判成不更新，用户永远收不到提示），又不能大于将来那个正式版（否则正式版
@@ -396,15 +396,15 @@ tag 形如 `v1.8.1-beta.7`，标了 GitHub 的 prerelease。几个刻意的选�
 1. 三处版本号一起改：`build.gradle.kts` 的 `baseVersionName()` / `baseVersionCode()`、
    `util/Changelog.kt` 的 `VERSION`，并在 `changelog_items` 顶上补一条总述。三处不一致时
    `tools/check-changelog.js` 会拦住（它同时校验 versionCode 的公式值与单调性）。
-2. 推 `main`，等 **Build DSH-Folk** 的 push 那次跑绿（push 只出 debug）。
+2. 推 `main`，等 **Build DSH** 的 push 那次跑绿（push 只出 debug）。
 3. 手动派发同一个工作流、`build_type=release`，取 `dsh-folk-release-<sha>` 工件：两个 ABI 的
    release 签名包 + `.sha256`。
-4. 建一个**非 prerelease** 的 release。资产按正式版命名 `DSH-Folk-<版本>-<abi>.apk`，`.sha256`
+4. 建一个**非 prerelease** 的 release。资产按正式版命名 `DSH-<版本>-<abi>.apk`，`.sha256`
    必须叫 `<apk 名>.sha256`（改名后要重算，让文件里那行的文件名也跟上）—— 应用侧的
    `pickApkAsset` 是**按资产名**里的 ABI 认的，配对不上就退回浏览器下载；而 `releases/latest`
    只认非预发布，标错 `prerelease` 的话正式版用户永远收不到更新提示。
 
-APK 只由 GitHub Actions 构建，不提供本地打包的产物。想自己出包：在 Actions 里手动触发 **Build DSH-Folk**
+APK 只由 GitHub Actions 构建，不提供本地打包的产物。想自己出包：在 Actions 里手动触发 **Build DSH**
 （`workflow_dispatch`，可选 debug / release / both）。release 需要在仓库 secrets 里配置
 `KEYSTORE_BASE64` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PRIVATE_PASSWORD`；
 缺任何一项会**直接构建失败**而不是退回调试签名 —— 一个用 debug key 签出来的「release」装得上、看着正常，

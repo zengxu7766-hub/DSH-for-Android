@@ -13,13 +13,13 @@ const { promisify } = require("util");
 const os = require("os");
 
 const run = promisify(execFile);
-const SRC = "app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt";
+const SRC = "app/src/main/java/io/dshandroid/dsh/DshRuntime.kt";
 // 内嵌 CLI 已搬到同包 DshRuntimeScripts.kt（阶段 4 第二刀），抽取时两文件拼起来看。
 const kt = read(SRC) +
   "\n" +
-  read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt") +
+  read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt") +
   "\n" +
-  read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeScripts.kt");
+  read("app/src/main/java/io/dshandroid/dsh/DshRuntimeScripts.kt");
 const ktRuntimeOnly = read(SRC);
 
 function extract(name) {
@@ -342,10 +342,10 @@ const server = http.createServer((req, res) => {
   // 目录是「给人看的说明书」，Cap 是「真正的权限与审计单位」。两者对不上时，
   // 用户点了卡片却会被权限检查拦下 —— 那比没有卡片更糟。
   {
-    const catalog = read("app/src/main/java/me/bmax/apatch/dsh/NativeCapCatalog.kt");
+    const catalog = read("app/src/main/java/io/dshandroid/dsh/NativeCapCatalog.kt");
     // Cap 枚举已抽到 :core-kernel 的 NativeCap.kt（Checkpoint 2）。
-    const bridge = read("app/src/main/java/me/bmax/apatch/dsh/DshNativeBridge.kt") +
-      "\n" + read("core-kernel/src/main/java/me/bmax/apatch/dsh/NativeCap.kt");
+    const bridge = read("app/src/main/java/io/dshandroid/dsh/DshNativeBridge.kt") +
+      "\n" + read("core-kernel/src/main/java/io/dshandroid/dsh/NativeCap.kt");
     // 用 \b 边界：否则 "Cap.ALERT" 这类（分组枚举）会被截成 "A" 混进来。
     const used = new Set([...catalog.matchAll(/cap = DshNativeBridge\.Cap\.([A-Z_]+)\b/g)].map((m) => m[1]));
     const declared = new Set(

@@ -389,7 +389,7 @@
         </provider>
 
         <!-- Shizuku 客户端 Provider（官方实现）：接收 Shizuku / Sui 推送的 Binder。
-             DSH-Folk 只做客户端，不再内置 Shizuku Server。 -->
+             DSH 只做客户端，不再内置 Shizuku Server。 -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

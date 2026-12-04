@@ -23,10 +23,10 @@ const crypto = require('crypto');
 const root = path.resolve(__dirname, '..');
 const read = (p) => require("./_paths.js").read(p);
 
-const cryptoKt = read('app/src/main/java/me/bmax/apatch/dsh/DshBackupCrypto.kt');
-const archiveKt = read('app/src/main/java/me/bmax/apatch/dsh/DshBackupArchive.kt');
-const backupKt = read('app/src/main/java/me/bmax/apatch/dsh/DshConfigBackup.kt');
-const appDataKt = read('app/src/main/java/me/bmax/apatch/dsh/DshAppData.kt');
+const cryptoKt = read('app/src/main/java/io/dshandroid/dsh/DshBackupCrypto.kt');
+const archiveKt = read('app/src/main/java/io/dshandroid/dsh/DshBackupArchive.kt');
+const backupKt = read('app/src/main/java/io/dshandroid/dsh/DshConfigBackup.kt');
+const appDataKt = read('app/src/main/java/io/dshandroid/dsh/DshAppData.kt');
 
 let n = 0;
 let bad = 0;
@@ -253,9 +253,9 @@ ok(/if \(dropSessions && item\.optString\("adapter"\) == "sessions"\)/.test(back
 }
 
 // 界面侧：只有探测到会话才弹框；三个选项（含跳过）都走同一条导入
-const screenSrc = read('app/src/main/java/me/bmax/apatch/ui/screen/settings/BackupSettingsScreen.kt');
-const wizardScreenSrc = read('app/src/main/java/me/bmax/apatch/ui/screen/settings/RestoreWizardScreen.kt');
-const wizardSrc = read('app/src/main/java/me/bmax/apatch/ui/screen/settings/BackupWizard.kt');
+const screenSrc = read('app/src/main/java/io/dshandroid/ui/screen/settings/BackupSettingsScreen.kt');
+const wizardScreenSrc = read('app/src/main/java/io/dshandroid/ui/screen/settings/RestoreWizardScreen.kt');
+const wizardSrc = read('app/src/main/java/io/dshandroid/ui/screen/settings/BackupWizard.kt');
 ok(/DshConfigBackup\.preflightImport\(/.test(wizardScreenSrc), '导入前先跑预检（会话数与冲突都由它给出）');
 // 会话与冲突都在向导的「决策」步里问，而且**只有真的有**才问：
 // 没有会话就不画那一段、没有冲突就不画那一段，两样都没有时预览直接进确认。
@@ -448,8 +448,8 @@ ok(/SecureRandom|DshAppData/.test(appDataKt), '模块自带完整实现');
 /* --------------------------------------------------------- 8. 旧开关必须消失 */
 section('8. 旧的「导出/恢复对话数据」开关必须真的没了');
 const uiFiles = [
-  'app/src/main/java/me/bmax/apatch/ui/screen/settings/BackupSettings.kt',
-  'app/src/main/java/me/bmax/apatch/ui/screen/settings/BackupSettingsScreen.kt',
+  'app/src/main/java/io/dshandroid/ui/screen/settings/BackupSettings.kt',
+  'app/src/main/java/io/dshandroid/ui/screen/settings/BackupSettingsScreen.kt',
 ];
 for (const f of uiFiles) {
   let src = read(f);

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 组装 DSH-Folk 的 Android 容器运行时：Ubuntu 24.04 base rootfs
+# 组装 DSH 的 Android 容器运行时：Ubuntu 24.04 base rootfs
 # + Node.js + @deepseek-ai/dsh，产出 rootfs.tar.gz 与 metadata.json。
 #
 # 支持两个目标架构（TARGET_ARCH=arm64|amd64）。在 x86_64 的 GitHub runner 上跑：
@@ -62,7 +62,7 @@ ROOTFS_REV="${ROOTFS_REV:-6}"
 WORK="${WORK:-/tmp/dsh-runtime}"
 OUT="${OUT:-$PWD/out}"
 
-# 这份运行时**要求的最低 DSH-Folk App 版本**，写进 metadata.json 的 minAppVersion。
+# 这份运行时**要求的最低 DSH App 版本**，写进 metadata.json 的 minAppVersion。
 #
 # 为什么要有这个字段：rootfs 里的 dsh 会随上游升级而改变行为，而 App 侧的适配
 # （预装哪些插件、怎么修上游内置能力与三方插件的冲突、怎么 patch web app）都写在
@@ -163,16 +163,10 @@ echo "==> [1/9] 下载 Ubuntu ${UBUNTU_RELEASE} ${UBUNTU_ARCH} base rootfs"
 BASE_TAR="$WORK/base.tar.gz"
 BASE_PATH="ubuntu-base/releases/24.04/release/ubuntu-base-24.04.4-base-${UBUNTU_ARCH}.tar.gz"
 if [ ! -f "$BASE_TAR" ]; then
-  # 国内镜像把 cdimage 挂在 /ubuntu-cdimage/ 前缀下，**不是**根路径 —— 原来的 URL
-  # 少了这一段，nju/hit/aliyun 一律 404，等于每次构建都白试一圈才回落到
-  # cdimage.ubuntu.com（也就是一直在走最慢的那条路）。
+  # 只走 Ubuntu 官方源（cdimage.ubuntu.com），不经过任何第三方镜像。
+  # 原上游脚本把 6 个国内镜像排在官方前面、官方垫底；本 fork 的目标是"跟随官方发布"，
+  # 因此删掉镜像候选，直连官方。CI 若因官方源慢/抖失败，重跑即可，不静默降级到镜像。
   try_download "$BASE_TAR" \
-    "https://mirror.nju.edu.cn/ubuntu-cdimage/$BASE_PATH" \
-    "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-cdimage/$BASE_PATH" \
-    "https://mirrors.hit.edu.cn/ubuntu-cdimage/$BASE_PATH" \
-    "https://mirrors.aliyun.com/ubuntu-cdimage/$BASE_PATH" \
-    "https://mirrors.bfsu.edu.cn/ubuntu-cdimage/$BASE_PATH" \
-    "https://mirrors.huaweicloud.com/ubuntu-cdimage/$BASE_PATH" \
     "https://cdimage.ubuntu.com/$BASE_PATH"
 fi
 rm -rf "$ROOTFS"; mkdir -p "$ROOTFS"
@@ -183,13 +177,8 @@ echo "==> [2/9] 安装 Node.js ${NODE_VER} (linux-${NODE_ARCH})"
 NODE_TAR="$WORK/node.tar.xz"
 NODE_FILE="node-${NODE_VER}-linux-${NODE_ARCH}.tar.xz"
 if [ ! -f "$NODE_TAR" ]; then
+  # 只走 Node.js 官方源（nodejs.org/dist），不经过任何第三方镜像。
   try_download "$NODE_TAR" \
-    "https://mirrors.huaweicloud.com/nodejs/${NODE_VER}/${NODE_FILE}" \
-    "https://registry.npmmirror.com/-/binary/node/${NODE_VER}/${NODE_FILE}" \
-    "https://mirrors.aliyun.com/nodejs-release/${NODE_VER}/${NODE_FILE}" \
-    "https://mirrors.cloud.tencent.com/nodejs-release/${NODE_VER}/${NODE_FILE}" \
-    "https://mirror.nju.edu.cn/nodejs-release/${NODE_VER}/${NODE_FILE}" \
-    "https://mirrors.sjtug.sjtu.edu.cn/nodejs-release/${NODE_VER}/${NODE_FILE}" \
     "https://nodejs.org/dist/${NODE_VER}/${NODE_FILE}"
 fi
 # --strip-components=1 把 node-vX-linux-<arch>/{bin,lib,include,share} 摊进 /usr/local
@@ -369,16 +358,12 @@ PY_PKGS="python3.12-minimal libpython3.12-minimal libpython3.12-stdlib python3.1
          python3-minimal python3 libpython3-stdlib
          libexpat1 libsqlite3-0 libreadline8t64 readline-common
          libnsl2 libtirpc3t64 media-types netbase tzdata"
-# arm64 的 deb 在 ubuntu-ports，amd64 在主仓库 ubuntu —— 路径不同，镜像域名相同。
-APT_MIRRORS="https://mirrors.tuna.tsinghua.edu.cn/${APT_REPO_PATH}
-             https://mirrors.aliyun.com/${APT_REPO_PATH}
-             https://mirror.nju.edu.cn/${APT_REPO_PATH}"
+# 只走 Ubuntu 官方源：arm64 用 ports.ubuntu.com，amd64 用 archive.ubuntu.com。
+# 原上游脚本把国内镜像排在官方前面，本 fork 的"跟随官方"目标下删掉镜像候选。
 if [ "$TARGET_ARCH" = "arm64" ]; then
-  APT_MIRRORS="$APT_MIRRORS
-             http://ports.ubuntu.com/ubuntu-ports"
+  APT_MIRRORS="https://ports.ubuntu.com/ubuntu-ports"
 else
-  APT_MIRRORS="$APT_MIRRORS
-             http://archive.ubuntu.com/ubuntu"
+  APT_MIRRORS="https://archive.ubuntu.com/ubuntu"
 fi
 
 DEB_DIR="$WORK/debs"
@@ -580,11 +565,11 @@ node "$(dirname "$0")/check-elf-closure.js" --arch="$TARGET_ARCH" "$ROOTFS" \
 echo "==> [7/9] 容器内初始设置"
 install -d -m 700 "$ROOTFS/root/.dsh"
 install -d -m 1777 "$ROOTFS/tmp"
-# APT 换国内源（用户在容器里 apt install 时不至于卡住）；DNS 由 App 在安装后写入。
+# 容器内 apt 源用 Ubuntu 官方源；DNS 由 App 在安装后写入。
 # 仓库路径要跟着架构走：arm64 在 ubuntu-ports，amd64 在 ubuntu。
 cat > "$ROOTFS/etc/apt/sources.list.d/ubuntu.sources" <<EOF
 Types: deb
-URIs: https://mirrors.tuna.tsinghua.edu.cn/${APT_REPO_PATH}/
+URIs: https://${APT_REPO_PATH}/
 Suites: ${UBUNTU_RELEASE} ${UBUNTU_RELEASE}-updates ${UBUNTU_RELEASE}-security ${UBUNTU_RELEASE}-backports
 Components: main restricted universe multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
@@ -609,7 +594,7 @@ SHA=$(sha256sum "$TARBALL" | cut -d' ' -f1)
 echo "    $TARBALL  $((SIZE / 1024 / 1024)) MB  sha256=$SHA"
 
 echo "==> [9/9] 生成 metadata${ASSET_SUFFIX}.json"
-REPO="${GITHUB_REPOSITORY:-IPF-Sinon/DSH-Folk}"
+REPO="${GITHUB_REPOSITORY:-IPF-Sinon/DSH}"
 TAG="${RELEASE_TAG:-$CHANNEL_RELEASE_TAG}"
 ASSET="https://github.com/${REPO}/releases/download/${TAG}/rootfs${ASSET_SUFFIX}.tar.gz"
 # 条件字段：用「前置逗号 + 换行」拼进上一行末尾，未声明时连空行都不留（JSON 里

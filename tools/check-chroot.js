@@ -27,8 +27,8 @@ const ASSET_REL = 'app/src/main/assets/chroot/launch.sh';
 const assetPath = path.join(root, ASSET_REL);
 must(fs.existsSync(assetPath), '缺 ' + ASSET_REL + '（chroot 启动脚本模板）');
 const template = fs.existsSync(assetPath) ? fs.readFileSync(assetPath, 'utf8') : '';
-const runtime = read('app/src/main/java/me/bmax/apatch/dsh/ContainerRuntime.kt');
-const dsh = read('app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt');
+const runtime = read('app/src/main/java/io/dshandroid/dsh/ContainerRuntime.kt');
+const dsh = read('app/src/main/java/io/dshandroid/dsh/DshRuntime.kt');
 
 // ---- 1. 模板：语法 + 结构 ----
 if (template) {
@@ -89,7 +89,7 @@ if (template) {
   // 光验模板不够：真正执行的是替换后的脚本，引号问题恰恰出在替换值上。
   // 这里用可信但真实形状的值替换一遍（含一个带空格的宿主路径，专门试引号包没包住）。
   const qv = (s) => "'" + String(s) + "'";
-  const fakeRoot = "/data/user/0/top.funcun.dshfolk/files";
+  const fakeRoot = "/data/user/0/io.dshandroid.app/files";
   const simSub = {
     "@RFS@": qv(fakeRoot + "/rootfs"),
     "@MNT@": qv(fakeRoot + "/chroot/mnt"),
@@ -97,7 +97,7 @@ if (template) {
     "@APP_GID@": "10234",
     "@UNMOUNT_TARGETS@": qv("$MNT/workspace") + " " + qv("$MNT/sdcard"),
     "@MOUNT_LINES@": "mkdir -p \"$MNT/sdcard\" && mount --bind " + qv("/storage/emulated/0") +
-      " \"$MNT/sdcard\" || echo " + qv("[DSH-Folk] chroot 挂载失败: /storage/emulated/0 -> /sdcard"),
+      " \"$MNT/sdcard\" || echo " + qv("[DSH] chroot 挂载失败: /storage/emulated/0 -> /sdcard"),
     "@GUEST_ARGS@": [qv("/bin/bash"), qv("-lc"), qv("echo hi; dsh web")].join(" "),
     "@ENV@": qv("DSH_HOME=/root/.dsh") + " " + qv("PATH=/usr/bin:/bin"),
   };

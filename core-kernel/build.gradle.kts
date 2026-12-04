@@ -28,13 +28,13 @@ android {
     // namespace **不能**和 :app 相同。
     //
     // AGP 会做唯一性校验：两个模块用同一个 namespace 时 manifest 合并直接失败
-    // （"Namespace 'me.bmax.apatch' is used in multiple modules"）。
+    // （"Namespace 'io.dshandroid' is used in multiple modules"）。
     //
     // namespace 只决定 R 类与 BuildConfig 的**生成包名**，不影响源文件的实际包路径 ——
-    // 迁进来的代码仍在 me.bmax.apatch.dsh.* 下，照常编译。
-    // 代价：本模块内不能用 me.bmax.apatch.R（那是 :app 的 R）。真需要字符串时
+    // 迁进来的代码仍在 io.dshandroid.dsh.* 下，照常编译。
+    // 代价：本模块内不能用 io.dshandroid.R（那是 :app 的 R）。真需要字符串时
     // 通过 seam 或注入的 Context 拿，不要在底座里引用宿主资源。
-    namespace = "me.bmax.apatch.kernel"
+    namespace = "io.dshandroid.kernel"
     compileSdk = androidCompileSdkVersion
 
     defaultConfig {

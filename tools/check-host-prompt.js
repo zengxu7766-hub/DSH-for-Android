@@ -140,7 +140,7 @@ console.log("\u2500 #1 patch 语义：为什么 `- insert:` 外层不能少");
 // ─────────────────────────────────────────────────────────────────────────────
 // 2) ensurePatchRow 的自愈算法（与 Kotlin 同构；Kotlin 那边的关键步骤在第 3 节做静态断言）
 // ─────────────────────────────────────────────────────────────────────────────
-const OUR_COMMENT_PREFIX = "# DSH-Folk 宿主能力说明";
+const OUR_COMMENT_PREFIX = "# DSH 宿主能力说明";
 
 function repairPatchRow(existing) {
   const idLine = `- id: ${ENTRY_ID}`;
@@ -224,7 +224,7 @@ console.log("\u2500 #2 ensurePatchRow 自愈：被 dsh-config-manager 压平后�
 // ─────────────────────────────────────────────────────────────────────────────
 // 3) Kotlin 侧的关键步骤（防止 JS 复刻与实现漂移）
 // ─────────────────────────────────────────────────────────────────────────────
-const hostPrompt = read("app/src/main/java/me/bmax/apatch/dsh/DshHostPrompt.kt");
+const hostPrompt = read("app/src/main/java/io/dshandroid/dsh/DshHostPrompt.kt");
 const hpCode = code(hostPrompt);
 
 console.log("\u2500 #3 DshHostPrompt.kt：判据改成缩进，且不再早退");
@@ -278,7 +278,7 @@ ok(/if \(body == existing\) return/.test(hpCode), "内容没变就不写盘（�
   };
   const text = render(facts);
   ok(text.length > 0, "正常 facts 下段落非空（长度 " + text.length + "）");
-  ok(/Host environment: DSH-Folk/.test(text), "含宿主身份段");
+  ok(/Host environment: DSH/.test(text), "含宿主身份段");
   ok(/Native capabilities/.test(text), "含安卓原生能力桥段（这次事故里连带消失的那部分）");
 
   const withWs = render({
@@ -321,7 +321,7 @@ ok(/if \(body == existing\) return/.test(hpCode), "内容没变就不写盘（�
     "a11y 能力没勾时不渲染该段（能力关着，「读不到」本来就不成立）");
 
   // 常驻说明（CAP_CAVEAT.a11y）与动态那段是两件事：前者讲有这个开关，后者讲现在是哪一档。
-  ok(/keep accessibility away from DSH-Folk itself/.test(ownOff),
+  ok(/keep accessibility away from DSH itself/.test(ownOff),
     "常驻说明始终在（无论哪一档）—— 它讲的是「存在这个开关」，不是当前档位");
 
   console.log("\n\u2500 #5 扩展提示词（extensionPrompts）");
@@ -351,7 +351,7 @@ ok(/if \(body == existing\) return/.test(hpCode), "内容没变就不写盘（�
       "空数组等同于没有扩展（不多出空行）");
   }
   {
-    const promptKt = code(read("core-kernel/src/main/java/me/bmax/apatch/dsh/DshHostPrompt.kt"));
+    const promptKt = code(read("core-kernel/src/main/java/io/dshandroid/dsh/DshHostPrompt.kt"));
     ok(/extensionPrompts/.test(promptKt),
       "DshHostPrompt 把片段写进 host-facts 的 extensionPrompts");
     ok(/collectExtensionPrompts/.test(promptKt),

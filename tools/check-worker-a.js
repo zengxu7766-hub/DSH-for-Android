@@ -23,9 +23,9 @@
  */
 const read = (p) => require("./_paths.js").read(p);
 
-const ACT = read("app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt");
-const TAB = read("app/src/main/java/me/bmax/apatch/ui/DshWebTab.kt");
-const STORE = read("app/src/main/java/me/bmax/apatch/dsh/DownloadRecordStore.kt");
+const ACT = read("app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt");
+const TAB = read("app/src/main/java/io/dshandroid/ui/DshWebTab.kt");
+const STORE = read("app/src/main/java/io/dshandroid/dsh/DownloadRecordStore.kt");
 
 /**
  * 剥注释（含字符串字面量感知）。
@@ -156,7 +156,7 @@ ok(/first\.showHome\s*=\s*true/.test(initBody),
 console.log("\n\u2500 #5 溢出菜单：不再用 Popup（焦点抖动会让 ROM 重算 fitsSystemWindows）");
 // ─────────────────────────────────────────────────────────────────────────────
 
-const BAR = read("app/src/main/java/me/bmax/apatch/ui/WebUiBrowserBar.kt");
+const BAR = read("app/src/main/java/io/dshandroid/ui/WebUiBrowserBar.kt");
 const BAR_CODE = code(BAR);
 
 ok(!/Popup\s*\(/.test(BAR_CODE),

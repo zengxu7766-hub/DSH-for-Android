@@ -36,13 +36,13 @@
           res.clone().text().then(function(text){
             var bad = res.status !== 200 || /"ok"\s*:\s*false/.test(String(text));
             if (bad) {
-              console.error('[DSH-Folk upload] ' + path + ' status=' + res.status + ' body=' + size + ' resp=' + String(text).slice(0, 300));
+              console.error('[DSH upload] ' + path + ' status=' + res.status + ' body=' + size + ' resp=' + String(text).slice(0, 300));
             }
           }, function(){});
         } catch (e) {}
         return res;
       }, function(err){
-        console.error('[DSH-Folk upload] ' + path + ' body=' + size + ' transport-failed: ' + (err && (err.name + ': ' + err.message)));
+        console.error('[DSH upload] ' + path + ' body=' + size + ' transport-failed: ' + (err && (err.name + ': ' + err.message)));
         throw err;
       });
     }

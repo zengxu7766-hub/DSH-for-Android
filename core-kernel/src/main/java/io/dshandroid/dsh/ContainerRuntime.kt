@@ -1,0 +1,497 @@
+package io.dshandroid.dsh
+
+import android.content.Context
+import io.dshandroid.util.appString
+import java.io.File
+import java.nio.charset.StandardCharsets
+import io.dshandroid.res.R as CoreR
+
+/**
+ * 容器运行时抽象：把「怎么进 rootfs 执行命令」独立出来，让 proot 与 proroot 并存、可切换。
+ *
+ * 移植自 DSHA 的 ContainerRuntime（MIT, qiannianhuanxiang）。真正与运行时绑定的只有
+ * baseArgv() 组装的参数和几个环境变量；rootfs 本身一个字节都不用改。
+ *
+ * - [Proot]   Termux 的 proot（APK 内置 libproot.so），默认、稳定。
+ * - [Proroot] coderredlab/proroot，LD_PRELOAD + 二进制补丁，零 ptrace 开销，实验性。
+ */
+interface ContainerRuntime {
+    /** 运行时标识（proot | proroot），用于 UI 显示与偏好存储。 */
+    fun id(): String
+
+    /**
+     * 人类可读名称。
+     *
+     * 实现需要 Context 取本地化字符串 —— 这两个名字既进首页运行方式卡，也进启动日志。
+     */
+    fun displayName(): String
+
+    /** 二进制是否齐备、现在就能用。 */
+    fun available(): Boolean
+
+    /** 缺什么（available() 为 false 时给出下一步）。 */
+    fun unavailableReason(): String
+
+    /**
+     * 组装进入 rootfs 的命令前缀（不含最终要跑的 /bin/bash …）。
+     * 调用方追加 `/bin/bash -c <cmd>` 或 `/bin/bash`。
+     */
+    fun baseArgv(rootfsDir: File, hardlinkSupported: Boolean): List<String>
+
+    /** 设置进程环境（LD_LIBRARY_PATH、TMPDIR 之类）。 */
+    fun applyEnv(env: MutableMap<String, String>, baseDir: File, libDir: File, tmpDir: File)
+
+    /** 首次使用前的准备（复制依赖库等）。抛异常表示准备失败，调用方应回退。 */
+    fun prepare()
+
+    /**
+     * 让运行时**自己接管**「怎么把 guest 命令送进容器」。
+     *
+     * proot/proroot 的 argv 是「运行时前缀 + guest 命令」，调用方直接拼即可；但 chroot 必须以
+     * **真 root** 启动（`su -c …`），而 `su -c` 只接受**一个命令字符串** —— 把任意 guest 命令
+     * 再塞进那层引号就是两层转义地狱（命令里可能有单引号、换行、`$`）。所以 chroot 把命令写进
+     * 脚本文件交给 root 侧执行，argv 里因此不含 guest 命令。
+     *
+     * 传 [env] 是必要的：`su` 不保证继承调用方环境（Magisk 会自己改 PATH），chroot 把这份环境
+     * 以 export 形式写进脚本。
+     *
+     * @return null = 用 `baseArgv() + guest`（proot/proroot 既有行为，一个字节不变）。
+     */
+    fun spawnArgv(guest: List<String>, env: Map<String, String>): List<String>? = null
+
+    companion object {
+        /**
+         * 非存储类 bind（两个运行时共用、与黑白名单无关）。
+         *
+         * 共享存储（`/storage/emulated/0` → `/sdcard` 等）**不在这里**：它按用户的文件访问
+         * 黑白名单动态组装，见 [DshFileAccess.storageBinds]。
+         */
+        val BINDS: Array<Array<String>> = arrayOf(
+            arrayOf("/dev"),
+            arrayOf("/dev/urandom", "/dev/random"),
+            arrayOf("/proc"),
+            arrayOf("/sys"),
+            arrayOf("/proc/self/fd", "/dev/fd"),
+        )
+
+        /**
+         * 共享存储的 bind 对（host:guest），已套用黑白名单。空目录遮蔽源在 [DshEnv.fsMaskDir]，
+         * 这里顺带确保它存在。两个运行时共用同一份组装逻辑。
+         */
+        fun storageBinds(ctx: Context): List<Pair<String, String>> {
+            // 挂载总开关关：一条存储 bind 都不给，容器彻底看不到 /sdcard（dsh-fs 侧另有拦截）
+            if (!DshFileAccess.mountEnabled(ctx)) return emptyList()
+            val mask = DshEnv.fsMaskDir(ctx)
+            mask.mkdirs()
+            return DshFileAccess.storageBinds(ctx, mask.absolutePath)
+        }
+
+        /**
+         * 「在工作区中挂载手机存储」的 bind 对（host:guest），已套用黑白名单。
+         *
+         * 与 [storageBinds] 同看一个开关（2026-10 两个开关合并成一个）：共享存储关着就一条都不给
+         * —— 否则会出现「总开关关着、工作区却能看到 /sdcard」这种自相矛盾的状态。见
+         * [DshFileAccess.workspaceBinds]。
+         */
+        fun workspaceBinds(ctx: Context): List<Pair<String, String>> {
+            if (!DshFileAccess.mountEnabled(ctx)) return emptyList()
+            val mask = DshEnv.fsMaskDir(ctx)
+            mask.mkdirs()
+            return DshFileAccess.workspaceBinds(ctx, mask.absolutePath)
+        }
+    }
+
+    /** 现有实现：Termux proot，APK 内置。 */
+    class Proot(private val ctx: Context, private val nativeLibProot: File?) : ContainerRuntime {
+        override fun id() = "proot"
+        override fun displayName() = ctx.appString(CoreR.string.dsh_mode_proot_name)
+        override fun available() = nativeLibProot != null && nativeLibProot.exists()
+        override fun unavailableReason() =
+            if (available()) "" else ctx.appString(CoreR.string.dsh_mode_proot_missing)
+
+        override fun baseArgv(rootfsDir: File, hardlinkSupported: Boolean): List<String> {
+            val argv = ArrayList<String>()
+            argv.add(nativeLibProot!!.absolutePath)
+            // 只有文件系统不支持硬链接时才需要 link2symlink 模拟（会破坏 dsh write 工具）
+            if (!hardlinkSupported) argv.add("--link2symlink")
+            argv.add("-L")
+            argv.add("--kill-on-exit")
+            argv.add("-0")
+            argv.add("--rootfs=${rootfsDir.absolutePath}")
+            argv.add("--cwd=/root")
+            for (b in BINDS) {
+                argv.add("-b")
+                argv.add(if (b.size == 1) b[0] else "${b[0]}:${b[1]}")
+            }
+            // 共享存储按黑白名单动态挂：整棵树/白名单目录在前，被禁目录用空目录盖在后（覆盖前者）
+            for ((host, guest) in storageBinds(ctx)) {
+                argv.add("-b")
+                argv.add("$host:$guest")
+            }
+            // 「在工作区中挂载手机存储」：额外映到 /root/workspace 下（同样套黑白名单）
+            for ((host, guest) in workspaceBinds(ctx)) {
+                argv.add("-b")
+                argv.add("$host:$guest")
+            }
+            return argv
+        }
+
+        override fun applyEnv(env: MutableMap<String, String>, baseDir: File, libDir: File, tmpDir: File) {
+            // 由 DshRuntime.applyProotEnv 统一处理
+        }
+
+        override fun prepare() { /* 内置库由系统提取，无额外准备 */ }
+    }
+
+    /**
+     * 实验实现：proroot（coderredlab/proroot），LD_PRELOAD 路径翻译，零 ptrace。
+     *
+     * **只支持 arm64-v8a**：上游只发布 arm64 的 .so（README 的 Requirements 明写
+     * arm64-v8a + Ubuntu arm64 rootfs），x86_64 包里没有这五个文件，
+     * [available] 自然为 false，[DshRuntime.runtime] 会静默用 proot。
+     */
+    class Proroot(private val ctx: Context, private val dir: File) : ContainerRuntime {
+        override fun id() = "proroot"
+        override fun displayName() = ctx.appString(CoreR.string.dsh_mode_proroot_name)
+
+        override fun available(): Boolean = LIBS.all { File(dir, it).let { f -> f.isFile && f.length() > 0 } }
+
+        override fun unavailableReason(): String {
+            val missing = LIBS.filter { File(dir, it).let { f -> !f.isFile || f.length() == 0L } }
+            if (missing.isEmpty()) return ""
+            // 非 arm64 设备上五个文件必然全缺，报「缺 5 个文件」会把用户引到去找文件；
+            // 真实原因是上游不支持这个架构，直接说清楚。
+            if (!android.os.Build.SUPPORTED_ABIS.contains("arm64-v8a")) {
+                return ctx.appString(CoreR.string.dsh_mode_proroot_arch_only)
+            }
+            return ctx.appString(CoreR.string.dsh_mode_proroot_missing, missing.size, missing.first())
+        }
+
+        override fun baseArgv(rootfsDir: File, hardlinkSupported: Boolean): List<String> {
+            // 写法照 proroot 作者的 andClaw 实测版本：bind 一律 host:guest 显式形式，
+            // 额外把真实目录挂成 /dev/shm，--link2symlink 无条件加。
+            val argv = ArrayList<String>()
+            argv.add(File(dir, "libproroot.so").absolutePath)
+            argv.add("-r")
+            argv.add(rootfsDir.absolutePath)
+            argv.add("-0")
+            argv.add("-w")
+            argv.add("/root")
+            for (b in BINDS) {
+                argv.add("-b")
+                argv.add(if (b.size == 1) "${b[0]}:${b[0]}" else "${b[0]}:${b[1]}")
+            }
+            // 共享存储按黑白名单动态挂（与 proot 同一份组装）：被禁目录用空目录遮蔽
+            for ((host, guest) in storageBinds(ctx)) {
+                argv.add("-b")
+                argv.add("$host:$guest")
+            }
+            // 「在工作区中挂载手机存储」：额外映到 /root/workspace 下（与 proot 同一份组装）
+            for ((host, guest) in workspaceBinds(ctx)) {
+                argv.add("-b")
+                argv.add("$host:$guest")
+            }
+            val shm = DshEnv.shmDir(ctx)
+            shm.mkdirs()
+            argv.add("-b")
+            argv.add("${shm.absolutePath}:/dev/shm")
+            argv.add("--link2symlink")
+            return argv
+        }
+
+        override fun applyEnv(env: MutableMap<String, String>, baseDir: File, libDir: File, tmpDir: File) {
+            env["PROROOT_TMP_DIR"] = tmpDir.absolutePath
+            env["PROROOT_LIB_PATH"] = File(dir, "libproroot-runtime.so").absolutePath
+            env["PROROOT_LINKER_PATH"] = File(dir, "libproroot-linker.so").absolutePath
+            env["PROROOT_STUB_LOADER"] = File(dir, "libproroot-stub-loader.so").absolutePath
+        }
+
+        override fun prepare() {
+            for (n in LIBS) {
+                if (!File(dir, n).isFile) throw IllegalStateException("proroot 运行时缺 $n")
+            }
+            DshEnv.shmDir(ctx).mkdirs()
+        }
+
+        companion object {
+            /** 五个 .so 都得在同一目录，启动器靠 /proc/self/exe 的 dirname 找同伴。 */
+            val LIBS = arrayOf(
+                "libproroot.so",
+                "libproroot-runtime.so",
+                "libproroot-linker.so",
+                "libproroot-stub-loader.so",
+                "libproroot-bridge.so",
+            )
+
+            /** 存放目录：APK 的 jniLibs 提取目录（Android 10+ W^X：只有这里能执行）。 */
+            fun defaultDir(ctx: Context): File = File(ctx.applicationInfo.nativeLibraryDir)
+        }
+    }
+
+    /**
+     * 真 root 的 chroot 启动方式（需要 root 权限通道）。
+     *
+     * ## 它解决什么
+     *
+     * proot 是 ptrace 模拟（不要 root、兼容性最好），proroot 是 LD_PRELOAD 路径翻译。两者的
+     * 共同问题是**进程仍在 zygote 的 seccomp 域里**、且拿不到 CAP_SYS_ADMIN —— 于是 DSH 的
+     * 工作区沙箱（bwrap / Landlock）在容器内一律不可用。chroot 走真 root（su 域）：
+     *  - 可以 `mount --bind` 组装自己的挂载视图；
+     *  - seccomp 由 su 域决定（宽松得多），**bwrap 的 mount namespace 有机会跑起来**。
+     *
+     * ## 它不是什么（重要）
+     *
+     * **chroot 本身不是沙箱**：只改根目录，不拦网络 / 设备 / 内核接口，且有经典逃逸手法。
+     * 它在此的价值是「提供真 root 上下文，让 bwrap 有机会工作」，而不是自己提供隔离。
+     * 已实测：Landlock 在该设备**内核层**就不可用（`landlock-run --probe` 返回 125），那条路
+     * chroot 也救不了。
+     *
+     * ## 实现要点
+     *
+     * - `su -c` 只吃**一个命令字符串**，所以 guest 命令不拼进 argv，而是写进脚本文件；
+     * - 挂载与清理都在 root 侧脚本里，trap 保证异常退出也卸载（脚本因此**不能**用 `exec`
+     *   收尾 —— exec 会让 trap 永远不执行，见 assets/chroot/launch.sh 抬头）；
+     * - 环境以 export 写进脚本（`su` 会重置环境，不能指望继承）。
+     */
+    class Chroot(private val ctx: Context) : ContainerRuntime {
+        override fun id() = "chroot"
+
+        override fun displayName() = ctx.appString(CoreR.string.dsh_mode_chroot_name)
+
+        /**
+         * 只要设备上 su 真能拿到 uid 0 就可用。
+         *
+         * **不读 rootChannelActive**：那是「特权通道」的启用状态，用户启用它是为了让 agent
+         * 用特权命令；chroot 容器自己调 su 起进程（见 [spawnArgv]），不经过那条通道。
+         * 混用会让「su 可用但没启用特权通道」的人用不了 chroot，而这两件事无关。
+         *
+         * ## 为什么直接读 PermissionManager 而不读 hostFacts
+         *
+         * 这不是风格问题，是**防无限递归**：
+         *
+         * ```
+         * hostFacts() → effectiveRuntimeId() → runtime() → Chroot.available() → hostFacts() → …
+         * ```
+         *
+         * 只要 runtimeId 是 "chroot" 就必现。真机反馈「切到 chroot 后重启卡在开屏图标」
+         * 就是这个循环 —— 主线程在 StackOverflow 之前就已经把首帧饿死了。
+         *
+         * [PermissionManager.rootUsableCached] 只读 prefs + 文件 stat，无副作用、无递归，
+         * 语义与 hostFacts.rootUsable 完全一致（后者本来就是从它取的）。
+         *
+         * 也不等同于「沙箱可用」—— 沙箱能不能用是 DSH 侧的事，取决于内核。
+         */
+        override fun available(): Boolean =
+            PermissionManager.rootUsableCached(ctx)
+
+        /**
+         * 为什么用不了，以及**该去哪配**。
+         *
+         * 分三种情况，因为用户的下一步动作完全不同：
+         *  - 设备上根本没有 su → 得先去装一个 root 方案（Magisk / KernelSU / APatch），
+         *    在应用内配置不了；
+         *  - 有 su 但没启用特权 → 去权限通道页选 root 通道（这一步应用内就能做）；
+         *  - 已启用但通道没生效 → 去权限通道页看它差在哪一步（未验证 / 未授权）。
+         *
+         * 只说一句「需要 root 权限通道」的话，前两种人都会以为是自己没 root。
+         */
+        override fun unavailableReason(): String {
+            val st = PermissionManager.status.value
+            return when {
+                // 设备上没有 su：应用内配不了，得先装 root 方案
+                !st.suPresent -> ctx.appString(CoreR.string.dsh_mode_chroot_no_su)
+                // 有 su，但还没验过（缓存里没有 uid 0 的记录）：
+                // chroot 不依赖特权通道，但需要确认 su 真能拿到 uid 0。
+                // 这一句不能说成「去启用 root 通道」—— 那是另一件事。
+                else -> ctx.appString(CoreR.string.dsh_mode_chroot_verify_hint)
+            }
+        }
+
+        /** 不用宿主 argv 前缀：命令经脚本送进去，见 [spawnArgv]。 */
+        override fun baseArgv(rootfsDir: File, hardlinkSupported: Boolean): List<String> = emptyList()
+
+        override fun applyEnv(env: MutableMap<String, String>, baseDir: File, libDir: File, tmpDir: File) {
+            // 宿主进程不需要设什么；真正生效的环境在启动脚本里
+        }
+
+        override fun prepare() {
+            val dir = workDir(ctx)
+            if (!dir.isDirectory && !dir.mkdirs()) {
+                throw IllegalStateException("无法创建 " + dir.absolutePath)
+            }
+        }
+
+        /**
+         * 生成启动 argv：`/system/bin/sh -c "<su> -c 'sh <launch.sh>'"`。
+         *
+         * **su 的路径必须探测，不能写死**：用户设备上 `/system/bin/su` 根本不存在
+         * （`sh: su: inaccessible or not found`），因为 KernelSU / APatch 那类实现的 su 在
+         * `/debug_ramdisk/su`、`/data/adb/ksu/bin/su` 等位置，且常常只有 root 域可见。
+         * 这里用 [PrivilegedShell.resolveSuPath] 借一条已生效的 root shell 问出真实路径。
+         *
+         * guest 命令与环境写进脚本文件，argv 里不含它们 —— 命令里有单引号、换行、`$` 都
+         * 不会被 `su -c` 那层引号破坏。
+         */
+        override fun spawnArgv(guest: List<String>, env: Map<String, String>): List<String>? {
+            // 解析不到 su 就直接放弃（返回 null → 调用方回退 proot），
+            // 而不是拼一条注定以 "su: not found" 失败的 argv。
+            //
+            // 先读缓存（hostFacts 里那份是纯内存的），**拿不到时才主动探一次** ——
+            // 这里在容器启动的 IO 线程上，可以承担那 10–30 秒的 su→sh 回退。
+            // 不能把这个探测留在 hostFacts 里：那会让主线程在组合期被拖住（真机
+            // 「设了 chroot 后重启卡在开屏图标」就是这么来的）。
+            val su = KernelEnv.hostFacts(ctx).suPath
+                ?: PrivilegedShell.suPathCached()
+                ?: PrivilegedShell.resolveSuPath(ctx)
+                ?: return null
+            prepare()
+            val dir = workDir(ctx)
+            val rootfs = DshEnv.rootfs(ctx)
+            // **每次调用一个独立文件名**，不能固定叫 launch.sh。
+            //
+            // 这里曾经是 File(dir, "launch.sh")，而 spawnArgv 是**会被并发调用**的：
+            // startServer 起 dsh web 的同时，attachmentDiag / 插件树检查 / 工作区扫描
+            // 都在各自的 IO 线程里起短命命令，它们走同一条路。
+            //
+            // 真机表现（chroot，15:30:59）：两条命令几乎同时进来，A 写完 launch.sh 还没
+            // 执行完，B 就把同一个文件覆盖成自己的内容 —— 于是 bash 读到的是两份脚本的
+            // 混合体，报出这种费解的错：
+            //   /bin/bash: -c: line 1: syntax error near unexpected token ')'
+            //   /bin/bash: -c: line 1: `df -h /root 2adlink -f "$(command -v dsh)" ...`
+            // 前半截来自附件体检命令，后半截来自 dsh web 启动命令，中间整段丢失。
+            // 而日志里只看到"服务进程已退出"，完全指不到这里。
+            //
+            // 用 nanoTime + 随机后缀：同一纳秒内撞名在实际中不会发生，加随机更保险。
+            // 文件留在同一目录（脚本里 ${0%/*} 取的就是它，container-boot.log 也在那），
+            // 不删：体积很小，且下次启动时新文件会覆盖同名旧文件之外的部分 ——
+            // 排障时能翻到上一次真正跑的那份脚本，比只有一份更有用。
+            val launch = File(dir, "launch-" + System.nanoTime() + "-" + (0..999).random() + ".sh")
+            // 清掉上一轮留下的脚本与 boot 日志，只留最近 20 组 —— 每次启动都会新增两个
+            // 文件（.sh 与 .boot.log），不清理会无限累积。留几个是为了能翻上一次跑的脚本。
+            runCatching {
+                (dir.listFiles() ?: emptyArray())
+                    .filter { it.isFile && (it.name.startsWith("launch-") || it.name.startsWith("launch.sh")) }
+                    .sortedByDescending { it.lastModified() }
+                    .drop(40)
+                    .forEach { it.delete() }
+            }
+            // guest argv **逐项**传下去：绝不在这里拼成一条命令字符串（拼串就得再 quote 一次，
+            // 引号配对与 argv 边界都会失真）。
+            //
+            // 真机那句 `launch.sh[N]: no closing quote`（issue #12）**不在这里** —— 它出在
+            // 脚本内容里（见 assets/chroot/launch.sh 抬头与 [buildLaunchScript]）。
+            //
+            // 模板读不到 / 生成失败都直接回退 proot：一次 chroot 尝试绝不能把启动搞死
+            val script = runCatching { buildLaunchScript(rootfs, dir, env, guest) }.getOrElse { e ->
+                KernelEnv.log(
+                    "! chroot: 生成 launch.sh 失败（已回退 proot）: " + (e.message ?: e.javaClass.simpleName)
+                )
+                return null
+            }
+            launch.writeText(script, Charsets.UTF_8)
+            launch.setExecutable(true, false)
+            // 真机兜底：脚本写错一个引号，`su -c sh launch.sh` 只会打印一行
+            // `launch.sh[N]: no closing quote` 然后**服务就没了**，用户看到的报错和原因
+            // 毫无关系（issue #12 就是这三轮）。这里用设备自己的 shell 先做一次语法检查 ——
+            // Android 的 /system/bin/sh 正是真正解析这份脚本的那个 shell。不通过就记原文、
+            // 返回 null 让调用方回退 proot，服务照常能起。
+            val syntaxError = checkLaunchScript(launch)
+            if (syntaxError != null) {
+                KernelEnv.log(
+                    "! chroot: launch.sh 语法检查未通过（已回退 proot）: " + syntaxError
+                )
+                return null
+            }
+            return listOf(
+                "/system/bin/sh", "-c",
+                shellQuote(su) + " -c " + shellQuote("sh " + shellQuote(launch.absolutePath)),
+            )
+        }
+
+        /**
+         * 生成启动脚本：把 `assets/chroot/launch.sh` 里的占位符换成本次的值。
+         *
+         * 脚本本身是**普通 shell 文件**，不在 Kotlin 里一行行拼。两个理由：
+         *  - 它要被 shell 解析两次（`su -c 'sh launch.sh'`，再由脚本自己解析），引号与 `$`
+         *    极易写错。issue #12 的 `launch.sh[N]: no closing quote` 就是 Kotlin 里的
+         *    `$` 转义写法写岔了，落到脚本里成了一段非法参数展开；shell 直到 EOF 才报错，
+         *    行号还是「最后一行 +1」，把排查带偏了三轮；
+         *  - 放进 assets 后，本地与 CI 都能直接 `sh -n`（tools/check-chroot.js），
+         *    真机上另有 [checkLaunchScript] 兜底。
+         *
+         * 这里**只做字面 replace**，不要改成 Kotlin 字符串模板。
+         */
+        private fun buildLaunchScript(
+            rootfs: File,
+            dir: File,
+            env: Map<String, String>,
+            guest: List<String>,
+        ): String {
+            val uid = ctx.applicationInfo.uid
+            // 存储与工作区**两套**挂载都要：proot/proroot 两条路都有，chroot 之前只挂了存储，
+            // 「在工作区里挂手机存储」在 chroot 下等于没做（真机表现：新建工作区后列目录 ENOENT）。
+            val binds = ArrayList<Pair<String, String>>()
+            binds += storageBinds(ctx)
+            binds += workspaceBinds(ctx)
+            val mountLines = binds.joinToString("\n") { (host, g) ->
+                "mkdir -p \"\$MNT$g\" && mount --bind ${shellQuote(host)} \"\$MNT$g\" || " +
+                    "echo " + shellQuote("[DSH] chroot 挂载失败: $host -> $g")
+            }
+            // 卸载次序与挂载相反；模板里那句 for 会再补上 /sys /proc /dev
+            val unmountTargets = binds.map { it.second }.distinct().reversed()
+                .joinToString(" ") { shellQuote("\$MNT$it") }
+            // 环境只收不含空格/单引号的项：脚本里用单引号包住 k=v，含这些字符会破坏引号
+            val envLine = env.entries
+                .filter { (k, v) -> k.none { it == ' ' || it == '\'' } && v.none { it == ' ' || it == '\'' } }
+                .joinToString(" ") { (k, v) -> shellQuote("$k=$v") }
+            // guest argv → 脚本的位置参数，每项只 quote 一次
+            val guestArgs = guest.joinToString(" ") { shellQuote(it) }
+            val template = ctx.assets.open(LAUNCH_ASSET).use {
+                it.readBytes().toString(StandardCharsets.UTF_8)
+            }
+            val mntPath = File(dir, "mnt").absolutePath
+            return template
+                .replace("@RFS@", shellQuote(rootfs.absolutePath))
+                // 注意：模板第 14 行的注释里也列了 @MNT@ 等占位符（那是给人看的清单）。
+                // Kotlin 的 String.replace 替换**全部**出现，所以注释里那份也会被换掉 ——
+                // 无害（它只是注释），但排查时别被它误导成"替换错了位置"。
+                .replace("@MNT@", shellQuote(mntPath))
+                .replace("@APP_UID@", uid.toString())
+                .replace("@APP_GID@", uid.toString())
+                .replace("@UNMOUNT_TARGETS@", unmountTargets)
+                .replace("@MOUNT_LINES@", mountLines)
+                .replace("@GUEST_ARGS@", guestArgs)
+                .replace("@ENV@", envLine)
+        }
+
+        /**
+         * 用设备自己的 shell 做一次语法检查（`sh -n`）：通过返回 null，否则返回 shell 的原文。
+         *
+         * 检查本身跑不起来（极不可能）也算通过 —— 不能因为「没法自检」就把 chroot 整个禁用。
+         */
+        private fun checkLaunchScript(launch: File): String? = runCatching {
+            val p = ProcessBuilder("/system/bin/sh", "-n", launch.absolutePath)
+                .redirectErrorStream(true)
+                .start()
+            val out = p.inputStream.bufferedReader().use { it.readText() }.trim()
+            if (p.waitFor() == 0) null else out.ifEmpty { "sh -n 退出码 " + p.exitValue() }
+        }.getOrNull()
+
+        companion object {
+            /**
+             * 启动脚本模板（assets 里的普通 shell 文件）。
+             *
+             * 放 assets 而不是在 Kotlin 里拼字符串：本地与 CI 都能对它直接跑 `sh -n`，
+             * 而这份脚本历史上正是被引号问题连坑三轮（issue #12）。
+             */
+            const val LAUNCH_ASSET = "chroot/launch.sh"
+
+            /** 脚本与挂载点的工作目录（放 rootfs 之外，免得被运行时替换清掉）。 */
+            fun workDir(ctx: Context): File = File(ctx.filesDir, "chroot")
+
+            /** POSIX 单引号转义：值里的 `'` 写成 `'\''`。 */
+            fun shellQuote(value: String): String =
+                "'" + value.replace("'", "'\\''") + "'"
+        }
+    }
+}

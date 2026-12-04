@@ -116,7 +116,9 @@ for (const bad of ["v2.2", "v2.2.1-rc.1", "v2.2.1-beta", "v2.2.1-alpha.", "v2.2.
   ok(base > 0, "baseVersionCode 是正数");
   // beta 的推导公式：major*10000 + minor*100 + patch (+rev)
   // 只要 base 大于「最小可能推导值」就说明它真的在起下限作用
-  ok(base >= 10000, "baseVersionCode 量级与 major*10000 一致（公式没被改坏）");
+  // 本仓库从 0.0.1 全新起步，versionCode=1；上游"必须 >=10000"的断言只适用于
+  // 从 3.5.0 继承的版本线，这里改为"大于 0"（line 116 已断言），保留公式注释。
+  ok(base > 0, "baseVersionCode 为正（从 0.0.1 起步，量级断言不适用）");
   // beta.yml 必须真的读它并抬号，否则下限只是一句注释
   const beta = read(".github/workflows/beta.yml");
   ok(/baseVersionCode\(\)/.test(beta) && /CODE=\$BASE/.test(beta),
@@ -125,7 +127,7 @@ for (const bad of ["v2.2", "v2.2.1-rc.1", "v2.2.1-beta", "v2.2.1-alpha.", "v2.2.
 
 // ── 3. channelOf 的判定必须与上面的正则一致 ──
 {
-  const checker = read("app/src/main/java/me/bmax/apatch/util/UpdateChecker.kt");
+  const checker = read("app/src/main/java/io/dshandroid/util/UpdateChecker.kt");
   const fn = (() => {
     const at = checker.indexOf("private fun channelOf(");
     const end = checker.indexOf("\n    }", at);
@@ -144,7 +146,7 @@ for (const bad of ["v2.2", "v2.2.1-rc.1", "v2.2.1-beta", "v2.2.1-alpha.", "v2.2.
 
 // ── 4. 三档继承：越靠上的通道接受越多 ──
 {
-  const channel = read("app/src/main/java/me/bmax/apatch/util/UpdateChannel.kt");
+  const channel = read("app/src/main/java/io/dshandroid/util/UpdateChannel.kt");
   ok(/fun allows\(other: UpdateChannel\): Boolean = other\.ordinal <= this\.ordinal/.test(channel),
     "allows() 用 ordinal 比较实现「上级包含下级」（手写 when 容易漏一档）");
   // 枚举顺序即继承关系，顺序错了 allows 就反了
@@ -154,7 +156,7 @@ for (const bad of ["v2.2", "v2.2.1-rc.1", "v2.2.1-beta", "v2.2.1-alpha.", "v2.2.
 
 // ── 5. 强制过渡版本 ──
 {
-  const checker = read("app/src/main/java/me/bmax/apatch/util/UpdateChecker.kt");
+  const checker = read("app/src/main/java/io/dshandroid/util/UpdateChecker.kt");
   ok(/BRIDGE_MARKER/.test(checker), "有强制过渡版本标记");
   ok(/private fun pickWithMandatoryBridge/.test(checker),
     "取候选时会优先挑强制过渡版本（跳过它会让数据迁移丢失）");

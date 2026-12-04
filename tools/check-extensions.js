@@ -28,7 +28,7 @@ const must = (c, m) => { if (!c) errors.push(m); };
 // 直接读不到文件。传逻辑名给 read()/exists()，由 tools/_paths.js 跨模块解析 ——
 // 迁移期间两处位置都认。
 const EXT = 'dsh/ext/';
-const API = 'ext-api/src/main/java/me/bmax/apatch/dsh/ext/';
+const API = 'ext-api/src/main/java/io/dshandroid/dsh/ext/';
 
 const apiFiles = [
   'ExtensionApi.kt', 'ExtensionManifest.kt', 'ExtensionFs.kt',
@@ -54,7 +54,7 @@ const uiReg = read(API + 'ExtensionUiRegistry.kt');
 const apiSrc = apiFiles.map((f) => read(API + f)).join(String.fromCharCode(10));
 
 // ---- 0. 契约模块不得依赖宿主（这条是模块拆分存在的全部意义）----
-must(!/import me\.bmax\.apatch\.(dsh|ui|util)\./.test(apiSrc),
+must(!/import io\.dshandroid\.(dsh|ui|util)\./.test(apiSrc),
   'ext-api 里出现了宿主类型 import —— 契约模块一旦依赖 :app，第三方就再也编译不了');
 // 只判**代码**：注释里提到 DshRuntime 是合理的（要解释「为什么不能依赖它」），
 // 把注释一起判会逼着后来人删掉最有价值的那段说明。
@@ -75,7 +75,7 @@ must(/fun killSwitchCandidates\(ctx: Context\): List<File>/.test(guard), '缺 ki
 must(/ExtensionLayout\.root\(ctx\)/.test(guard), '没有把私有扩展目录纳入熔断路径');
 must(/getExternalFilesDir\(null\)/.test(guard),
   '没有纳入 getExternalFilesDir()：那是「插电脑用 MTP 就能建」的唯一免权限路径');
-must(/DIRECTORY_DOWNLOADS/.test(guard), '没有纳入公共下载目录 /sdcard/Download/DSH-Folk');
+must(/DIRECTORY_DOWNLOADS/.test(guard), '没有纳入公共下载目录 /sdcard/Download/DSH');
 must(/fun checkAndEnforce\(ctx: Context\)/.test(guard), '缺 checkAndEnforce()：启动时没有任何地方检测熔断');
 must(/fun isSafeMode\(ctx: Context\?\): Boolean/.test(guard), '缺 isSafeMode()');
 must(/fun latch\(ctx: Context, why: String, writeMarker: Boolean\)/.test(guard), '缺 latch()');
@@ -156,7 +156,7 @@ must(/if \(!ExtensionLayout\.isValidId\(id\)\) return null/.test(manifest),
 
 
 // ---- 8. 宿主接线 ----
-const app = read('app/src/main/java/me/bmax/apatch/APatchApp.kt');
+const app = read('app/src/main/java/io/dshandroid/APatchApp.kt');
 must(/ExtensionSafetyGuard\.checkAndEnforce\(this\)/.test(app), 'APatchApp 没有在启动时检测熔断');
 const checkIdx = app.indexOf('ExtensionSafetyGuard.checkAndEnforce(this)');
 const bootIdx = app.indexOf('ExtensionEngine.bootstrap(this)');
@@ -166,7 +166,7 @@ must(/ExtensionSafetyGuard\.noteCrash\(/.test(app), '崩溃时没有计入扩展
 
 
 // ---- 8d. 外壳替换：接管导航外壳，但页面树必须原样还在 ----
-const main = read("app/src/main/java/me/bmax/apatch/ui/MainActivity.kt");
+const main = read("app/src/main/java/io/dshandroid/ui/MainActivity.kt");
 must(/ExtensionUiRegistry\.shellOverride\(\)/.test(main), "MainActivity 没有读外壳注册：扩展装了壳也不会生效");
 must(/activeShell\.content\(/.test(main), "MainActivity 没有渲染外壳内容");
 // 页面树必须被**传给**外壳，而不是被外壳替掉：否则外壳一旦画得不全，插件页/设置页就消失了
@@ -184,7 +184,7 @@ must(/navHostSlot\(inner\.then\(baseContentModifier\)\)/.test(main),
   must(shellIdx > 0 && railIdx > shellIdx,
     "外壳判空分支被改过：没有扩展时必须原样走侧栏/底栏那条老路径");
 }
-const shellHostImpl = read("app/src/main/java/me/bmax/apatch/ui/ExtensionShellHost.kt");
+const shellHostImpl = read("app/src/main/java/io/dshandroid/ui/ExtensionShellHost.kt");
 must(/override fun resetToDefaultShell\(\)/.test(shellHostImpl),
   "ShellHost 没有实现 resetToDefaultShell：外壳画坏时用户没有回去的路");
 must(/override fun currentTabStates\(\)/.test(shellHostImpl),
@@ -204,8 +204,8 @@ must(/runCatching \{ navController\.graph \}/.test(shellHostImpl),
   "ShellHost.navigate 没有保护 navController.graph 未初始化的情况（会闪退）");
 
 // ── 扩展启停统一「重启后生效」（第二批 ①②）─────────────────────────────
-const engine2 = read("app/src/main/java/me/bmax/apatch/dsh/ext/ExtensionEngine.kt");
-const pluginScreen = read("app/src/main/java/me/bmax/apatch/ui/screen/DshPluginScreen.kt");
+const engine2 = read("app/src/main/java/io/dshandroid/dsh/ext/ExtensionEngine.kt");
+const pluginScreen = read("app/src/main/java/io/dshandroid/ui/screen/DshPluginScreen.kt");
 
 // 启动快照：没有它，界面判不出"改了但还没生效"（loadedIds 是活的，永远与 enabled 一致）。
 must(/var bootLoadedIds: Set<String>/.test(engine2),
@@ -328,7 +328,7 @@ must(/ExtensionEngine\.markSessionMutated\(record\.id\)/.test(pluginScreen),
 }
 
 // 重启入口：exitProcess(0) 才是安全的 —— 走异常会被崩溃熔断误判。
-const restart = read("app/src/main/java/me/bmax/apatch/ui/AppRestart.kt");
+const restart = read("app/src/main/java/io/dshandroid/ui/AppRestart.kt");
 must(/exitProcess\(0\)/.test(restart),
   "AppRestart 必须用 exitProcess(0)：走异常退出会被 ExtensionSafetyGuard 误判成崩溃");
 must(!/throw |Exception\(/.test(restart),
@@ -354,15 +354,15 @@ must(/minAppVersion/.test(loader) && /DshRuntime\.appSatisfies\(required\)/.test
 
 
 // ---- 8g. release 混淆必须保留扩展 API（这是 beta.236~240 全都加载不上的根因）----
-// 扩展是独立编译的 DEX，引用写死了 Lme/bmax/apatch/dsh/ext/... 这类名字。release 开了
+// 扩展是独立编译的 DEX，引用写死了 Lio/dshandroid/dsh/ext/... 这类名字。release 开了
 // isMinifyEnabled + -repackageclasses，R8 一改名，ART 链接扩展类时就找不到父类型，
 // 表现成「Didn't find class <入口类>」，而扩展包本身完全正常。'
 {
   const pg = read("app/proguard-rules.pro");
   const gradleSrc = read("app/build.gradle.kts");
-  must(/-keep class me\.bmax\.apatch\.dsh\.ext\.\*\* \{ \*; \}/.test(pg),
+  must(/-keep class io\.dshandroid\.dsh\.ext\.\*\* \{ \*; \}/.test(pg),
     "proguard 没有 -keep 扩展 API 整包：release 混淆会把 DshExtension 改名，扩展必然加载失败");
-  must(/-keep interface me\.bmax\.apatch\.dsh\.ext\.\*\*/.test(pg),
+  must(/-keep interface io\.dshandroid\.dsh\.ext\.\*\*/.test(pg),
     "proguard 没有 keep 扩展 API 的接口（DshExtensionHost / ExtensionFs / ShellHost）");
   // release 确实开了混淆 —— 如果哪天关了，上面两条 keep 就只是冗余，这条断言会提醒复查
   must(/isMinifyEnabled = true/.test(gradleSrc),
@@ -385,8 +385,8 @@ must(/minAppVersion/.test(loader) && /DshRuntime\.appSatisfies\(required\)/.test
 // 这条不是洁癖：beta.238 的 shell 扩展不生效，而 dsh.log 里一条 [ext] 都没有，
 // 根因是 bootstrap 排在 DshRuntime.init 之前，appendLog 在没有 Context 时静默丢弃。
 // appendLog 的实现已迁到 DshLogging.kt（Checkpoint 1 拆解）。
-const dshRuntimeSrc = read("app/src/main/java/me/bmax/apatch/dsh/DshLogging.kt");
-must(/android\.util\.Log\.i\(\"DSH-Folk\", line\)/.test(dshRuntimeSrc),
+const dshRuntimeSrc = read("app/src/main/java/io/dshandroid/dsh/DshLogging.kt");
+must(/android\.util\.Log\.i\(\"DSH\", line\)/.test(dshRuntimeSrc),
   "appendLog 在 Context 未绑定时会静默丢弃：启动期日志（扩展加载）会凭空消失");
 {
   const initIdx = app.indexOf("DshRuntime.init(this)");
@@ -413,15 +413,15 @@ must(/准备加载：dex=/.test(loader), "加载失败时无法从日志判断 d
 must(/没有实现 DshExtension，实际类型=/.test(loader), "接口类型不匹配时会静默返回 null（典型：扩展自带了一份 :ext-api）");
 must(/已注册外壳/.test(uiReg), "注册外壳没有日志，「注册没成功」与「注册了没渲染」无法区分");
 {
-  const mainSrc2 = read("app/src/main/java/me/bmax/apatch/ui/MainActivity.kt");
+  const mainSrc2 = read("app/src/main/java/io/dshandroid/ui/MainActivity.kt");
   must(/外壳决策=/.test(mainSrc2), "MainActivity 没有记录外壳决策，无法定位「注册了但没生效」");
 }
 
-const crash = read('app/src/main/java/me/bmax/apatch/ui/CrashHandleActivity.kt');
+const crash = read('app/src/main/java/io/dshandroid/ui/CrashHandleActivity.kt');
 must(/ExtensionEngine\.disableAllAndLatch\(/.test(crash), '崩溃页没有「禁用全部扩展」的救援入口');
 must(!/ExtensionUiRegistry/.test(crash), '崩溃页不许接扩展 UI（会被扩展接管，用户就点不到救援按钮了）');
 
-const screen = read('app/src/main/java/me/bmax/apatch/ui/screen/DshPluginScreen.kt');
+const screen = read('app/src/main/java/io/dshandroid/ui/screen/DshPluginScreen.kt');
 
 // ---- 8a2. 配置面板：扩展自己那块界面，以及「独占面」语义不许再分叉 ----
 //
@@ -478,7 +478,7 @@ const market = read(EXT + "ExtensionMarket.kt");
 // 否则运行期是 NoSuchMethodError，而它出现在扩展的调用栈里，看起来像宿主崩了。
 must(/DshRuntime\.appSatisfies\(required\)/.test(market),
   "市场安装没有校验 minAppVersion：用户要等重启后才发现扩展根本没加载");
-must(/const val DEFAULT_INDEX_URL = "https:\/\/raw\.githubusercontent\.com\/DSH-Folk\/dsh-folk-plugins\/main\/index\.json"/.test(market),
+must(/const val DEFAULT_INDEX_URL = "https:\/\/raw\.githubusercontent\.com\/DSH\/dsh-folk-plugins\/main\/index\.json"/.test(market),
   "市场目录默认地址必须指向 dsh-folk-plugins 仓库的 index.json");
 must(/MessageDigest\.getInstance\("SHA-256"\)/.test(market),
   "市场安装没有校验 sha256：下载下来的 dex 会被直接安装");
@@ -520,7 +520,7 @@ console.log("\n── Batch B：强类型 seam ──");
 // 8 个 seam 接口必须都在 :ext-api（第三方扩展要能编译期依赖它们）
 const SEAMS = ["RuntimeSeam", "ShellSeam", "FsSeam", "DeviceSeam", "UiSeam", "BackupSeam", "EventSeam", "CapabilitySeam"];
 for (const name of SEAMS) {
-  must(exists(`ext-api/src/main/java/me/bmax/apatch/dsh/ext/seam/${name}.kt`),
+  must(exists(`ext-api/src/main/java/io/dshandroid/dsh/ext/seam/${name}.kt`),
     `seam 接口 ${name} 在 :ext-api 里（第三方可编译期依赖）`);
 }
 
@@ -531,18 +531,18 @@ const HOST_IMPLS = {
   EventSeam: "HostEventSeam", CapabilitySeam: "HostCapabilitySeam",
 };
 for (const [seam, impl] of Object.entries(HOST_IMPLS)) {
-  const src = read(`app/src/main/java/me/bmax/apatch/dsh/ext/seam/${impl}.kt`);
+  const src = read(`app/src/main/java/io/dshandroid/dsh/ext/seam/${impl}.kt`);
   must(new RegExp(`class ${impl}\\b[^{]*:\\s*${seam}`).test(src),
     `${impl} 实现了 ${seam}`);
 }
 
 // host 上要能拿到 seam —— 扩展的唯一入口
-const api = read("ext-api/src/main/java/me/bmax/apatch/dsh/ext/ExtensionApi.kt");
+const api = read("ext-api/src/main/java/io/dshandroid/dsh/ext/ExtensionApi.kt");
 must(/val seam: ExtensionSeams/.test(api), "host 上挂得到 seam");
 must(/interface ExtensionSeams/.test(api), "有 ExtensionSeams 聚合接口");
 
 // 反射门面必须标 @Deprecated —— 它是 R8 地雷，不能让人以为可以放心用
-const plat = read("app/src/main/java/me/bmax/apatch/dsh/ext/AppExtensionPlatform.kt");
+const plat = read("app/src/main/java/io/dshandroid/dsh/ext/AppExtensionPlatform.kt");
 must(/@Deprecated\(/.test(api.split("val platform: ExtensionPlatform")[0].split("interface DshExtensionHost")[1] || ""),
   "ExtensionPlatform 在接口上标了 @Deprecated（反射在 release 混淆包里不可靠）");
 
@@ -560,10 +560,10 @@ const STAGES = {
 };
 for (const [stage, file] of Object.entries(STAGES)) {
   const rel = file === "ExtensionEngine.kt"
-    ? "app/src/main/java/me/bmax/apatch/dsh/ext/" + file
+    ? "app/src/main/java/io/dshandroid/dsh/ext/" + file
     : file === "BootCompletedReceiver.kt"
-      ? "app/src/main/java/me/bmax/apatch/receiver/" + file
-      : "app/src/main/java/me/bmax/apatch/ui/" + file;
+      ? "app/src/main/java/io/dshandroid/receiver/" + file
+      : "app/src/main/java/io/dshandroid/ui/" + file;
   // 用完整限定名而不是只匹配 "Stage.XXX"：只测阶段名的话，
   // 把 AUTOSTART 改成 APP_CREATE 这种"接错段"的错仍会绿。
   must(read(rel).includes("ExtensionBootPipeline.Stage." + stage),
@@ -571,15 +571,15 @@ for (const [stage, file] of Object.entries(STAGES)) {
 }
 
 // 宿主默认实现要注册进总线 —— 不注册的话扩展的"整块替换"对宿主自己不生效
-const engine2 = read("app/src/main/java/me/bmax/apatch/dsh/ext/ExtensionEngine.kt");
+const engine2 = read("app/src/main/java/io/dshandroid/dsh/ext/ExtensionEngine.kt");
 must(engine2.includes("SeamRegistry.install("), "bootstrap 里装了宿主 seam 默认实现");
 must(engine2.indexOf("SeamRegistry.install") < engine2.indexOf("ExtensionLoader.boot"),
   "seam 装在扩展加载**之前**（否则扩展 onLoad 时总线还是空的）");
 
 // 绝不为了迁就反射而宽泛 keep
 const proguard = read("app/proguard-rules.pro");
-must(!/-keep\s+class\s+me\.bmax\.apatch\.dsh\.\*\*\s*\{\s*\*;\s*\}/.test(proguard),
-  "没有为迁就反射去 -keep 整个 me.bmax.apatch.dsh.**（那会让 R8 失去意义）");
+must(!/-keep\s+class\s+io\.dshandroid\.dsh\.\*\*\s*\{\s*\*;\s*\}/.test(proguard),
+  "没有为迁就反射去 -keep 整个 io.dshandroid.dsh.**（那会让 R8 失去意义）");
 
 // 每个 seam 文件都必须是**可编译的 Kotlin 文件**：有 package、需要的 import 齐全。
 //
@@ -588,8 +588,8 @@ must(!/-keep\s+class\s+me\.bmax\.apatch\.dsh\.\*\*\s*\{\s*\*;\s*\}/.test(proguar
 // （报 Unresolved reference，且错误指向调用方而不是文件本身，很难定位）。
 // 这条坑我踩过一次：8 个 seam 里 7 个缺 package，本地全绿，CI 全红。
 for (const name of SEAMS) {
-  const src = read(`ext-api/src/main/java/me/bmax/apatch/dsh/ext/seam/${name}.kt`);
-  must(src.startsWith("package me.bmax.apatch.dsh.ext.seam"),
+  const src = read(`ext-api/src/main/java/io/dshandroid/dsh/ext/seam/${name}.kt`);
+  must(src.startsWith("package io.dshandroid.dsh.ext.seam"),
     `${name}.kt 有 package 声明（缺了只在编译时炸，kt-lint 查不出来）`);
   // 用到 File 就必须 import（Android 模块没有默认 import java.io.*）
   const body = src.split("\n").filter((l) => !l.startsWith("import ") && !l.startsWith("package")).join("\n");
@@ -631,14 +631,14 @@ for (const wf of [".github/workflows/build.yml", ".github/workflows/beta.yml"]) 
 }
 
 // 被测类必须在测试所在的模块里 —— 这是那个 bug 的直接判据。
-must(exists("ext-api/src/main/java/me/bmax/apatch/dsh/ext/ExtensionBootPipeline.kt"),
+must(exists("ext-api/src/main/java/io/dshandroid/dsh/ext/ExtensionBootPipeline.kt"),
   "ExtensionBootPipeline 在 :ext-api（外部扩展要能注册启动阶段）");
-must(!exists("app/src/main/java/me/bmax/apatch/dsh/ext/ExtensionBootPipeline.kt"),
+must(!exists("app/src/main/java/io/dshandroid/dsh/ext/ExtensionBootPipeline.kt"),
   "app 里不再有 ExtensionBootPipeline 副本（两份会各走各的）");
 
 // 管线不能依赖宿主内部守卫：:ext-api 看不到 ExtensionSafetyGuard
 {
-  const bp = read("ext-api/src/main/java/me/bmax/apatch/dsh/ext/ExtensionBootPipeline.kt");
+  const bp = read("ext-api/src/main/java/io/dshandroid/dsh/ext/ExtensionBootPipeline.kt");
   must(!/ExtensionSafetyGuard/.test(bp),
     "ExtensionBootPipeline 用 ExtensionGate 而不是宿主内部的 ExtensionSafetyGuard");
   must(/ExtensionGate\.isLatched\(\)/.test(bp), "熔断判断走 ExtensionGate");
@@ -649,7 +649,7 @@ must(!exists("app/src/main/java/me/bmax/apatch/dsh/ext/ExtensionBootPipeline.kt"
 
 // SeamRegistry 的熔断安全性：fallback 绝不能抛
 {
-  const sr = read("app/src/main/java/me/bmax/apatch/dsh/ext/seam/SeamRegistry.kt");
+  const sr = read("app/src/main/java/io/dshandroid/dsh/ext/seam/SeamRegistry.kt");
   // 只看代码行：注释里提到旧实现是正常的（那是解释为什么改）
   const srCode = sr.split("\n").filter((l) => !l.trim().startsWith("*") && !l.trim().startsWith("//")).join("\n");
   must(!/\berror\(/.test(srCode),
@@ -667,13 +667,13 @@ must(!exists("app/src/main/java/me/bmax/apatch/dsh/ext/ExtensionBootPipeline.kt"
 //   c. 卸载时机：在勾选框的 onConfirm 里直接卸 —— 那一刻安装正握着 bootMutex，两边互相卡。
 // 所以断言钉的是「谁守着谁」与「差集怎么算」，不是"这些词出现过"。
 {
-  const home = read("app/src/main/java/me/bmax/apatch/ui/screen/HomeDsh.kt");
+  const home = read("app/src/main/java/io/dshandroid/ui/screen/HomeDsh.kt");
   const homeCode = home
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .split(String.fromCharCode(10))
     .map((l) => l.replace(/(^|\s)\/\/.*$/, ""))
     .join(String.fromCharCode(10));
-  const seedDlg = read("app/src/main/java/me/bmax/apatch/ui/component/SeedPluginsDialog.kt");
+  const seedDlg = read("app/src/main/java/io/dshandroid/ui/component/SeedPluginsDialog.kt");
   const seedCode = seedDlg
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .split(String.fromCharCode(10))
@@ -788,7 +788,7 @@ must(!exists("app/src/main/java/me/bmax/apatch/dsh/ext/ExtensionBootPipeline.kt"
   must(/MarketUpdateReport\(/.test(chkBody), "#1 checkUpdates 没有返回目录+已装+差集这一份快照");
 
   // 1c. 界面侧：装完之后必须用 **id** 标「本次会话装过」，并且重算可更新清单。
-  const sheet = read("app/src/main/java/me/bmax/apatch/ui/component/ExtensionMarketSheet.kt");
+  const sheet = read("app/src/main/java/io/dshandroid/ui/component/ExtensionMarketSheet.kt");
   const sheetCode = sheet
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .split(String.fromCharCode(10))
@@ -840,14 +840,14 @@ must(!exists("app/src/main/java/me/bmax/apatch/dsh/ext/ExtensionBootPipeline.kt"
 }
 
 // 单测：Batch B 的验收要求
-must(exists("ext-api/src/test/java/me/bmax/apatch/dsh/ext/ExtensionServiceRegistryTest.kt"),
+must(exists("ext-api/src/test/java/io/dshandroid/dsh/ext/ExtensionServiceRegistryTest.kt"),
   "有 ExtensionServiceRegistry 的单元测试");
-must(exists("ext-api/src/test/java/me/bmax/apatch/dsh/ext/ExtensionBootPipelineTest.kt"),
+must(exists("ext-api/src/test/java/io/dshandroid/dsh/ext/ExtensionBootPipelineTest.kt"),
   "有 ExtensionBootPipeline 的单元测试");
-const regTest = read("ext-api/src/test/java/me/bmax/apatch/dsh/ext/ExtensionServiceRegistryTest.kt");
+const regTest = read("ext-api/src/test/java/io/dshandroid/dsh/ext/ExtensionServiceRegistryTest.kt");
 must(regTest.includes("ExtensionGate.latched = true"), "注册中心测试覆盖了熔断短路");
 must(regTest.includes("unregisterAll"), "注册中心测试覆盖了卸载清理");
-const pipeTest = read("ext-api/src/test/java/me/bmax/apatch/dsh/ext/ExtensionBootPipelineTest.kt");
+const pipeTest = read("ext-api/src/test/java/io/dshandroid/dsh/ext/ExtensionBootPipelineTest.kt");
 must(/throw IllegalStateException/.test(pipeTest), "启动管线测试覆盖了异常隔离");
 must(/priority = 30/.test(pipeTest), "启动管线测试覆盖了优先级顺序");
 }

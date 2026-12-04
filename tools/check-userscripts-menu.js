@@ -34,8 +34,8 @@ function code(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
 }
 
-const MENU = "ext-userscripts/src/main/java/me/bmax/apatch/dsh/userscripts/WebScriptsMenu.kt";
-const SCRIPTS = "ext-userscripts/src/main/java/me/bmax/apatch/dsh/userscripts/WebScripts.kt";
+const MENU = "ext-userscripts/src/main/java/io/dshandroid/dsh/userscripts/WebScriptsMenu.kt";
+const SCRIPTS = "ext-userscripts/src/main/java/io/dshandroid/dsh/userscripts/WebScripts.kt";
 
 console.log("GM_registerMenuCommand + 大脚本降级");
 console.log("");
@@ -210,7 +210,7 @@ ok(/fun tooLargeMessage\s*\(\s*bytes\s*:\s*Long\s*\)/.test(scripts), "tooLargeMe
 // 上面那几条只证明"符号存在"。而这三个函数曾经**全部零调用** ——
 // 检测逻辑写好了，注入管道根本没接，6MB 脚本照样静默失败。
 // 契约铁律 1：查真实调用点，不查符号存在。这已经是第 4 次复发。
-const MAIN = read("app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt");
+const MAIN = read("app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt");
 const mainCode = MAIN.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
 ok(/WebScripts\.needsFileLoad\(/.test(mainCode),

@@ -1,4 +1,4 @@
-name: Build DSH-Folk release
+name: Build DSH release
 
 # 正式版通道。
 #
@@ -250,7 +250,7 @@ jobs:
               echo "::error::beta APK for ${abi} not produced"
               continue
             fi
-            OUT="DSH-Folk-${NAME}-${abi}.apk"
+            OUT="DSH-${NAME}-${abi}.apk"
             mv "$APK" "$OUT"
             sha256sum "$OUT" > "$OUT.sha256"
             echo "  $OUT  $(stat -c %s "$OUT") bytes"
@@ -264,7 +264,7 @@ jobs:
       - name: Verify signer
         run: |
           checked=0
-          for apk in DSH-Folk-*.apk; do
+          for apk in DSH-*.apk; do
             [ -f "$apk" ] || continue
             keytool -printcert -jarfile "$apk" > signer.txt
             grep -E "Owner" signer.txt || true
@@ -333,15 +333,15 @@ jobs:
             fi
           } > notes.md
           gh release create "$TAG" \
-            --title "DSH-Folk ${{ steps.v.outputs.name }}" \
+            --title "DSH ${{ steps.v.outputs.name }}" \
             --notes-file notes.md \
             --latest \
-            DSH-Folk-*.apk DSH-Folk-*.apk.sha256
+            DSH-*.apk DSH-*.apk.sha256
 
       - uses: actions/upload-artifact@v7
         with:
           name: dsh-folk-release-${{ github.sha }}
           path: |
-            DSH-Folk-*.apk
-            DSH-Folk-*.apk.sha256
+            DSH-*.apk
+            DSH-*.apk.sha256
           retention-days: 30

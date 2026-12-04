@@ -29,37 +29,37 @@ function eq(a, b, msg) {
 // 走 _paths：dsh_strings.xml 已迁到 :core-res（Batch C），写死 app/ 路径会读不到
 const read = (p) => require("./_paths.js").read(p);
 const SRC = {
-  models: read("app/src/main/java/me/bmax/apatch/dsh/WorkflowModels.kt"),
+  models: read("app/src/main/java/io/dshandroid/dsh/WorkflowModels.kt"),
   // 节点选择面板（两个入口共用的组件）。抽出来单独读，是为了让「两处选项集必须一致」
   // 这条断言能直接检查组件本身的结构，而不是去 grep 调用点。
-  nodePicker: read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowNodePicker.kt"),
-  validator: read("app/src/main/java/me/bmax/apatch/dsh/WorkflowValidator.kt"),
-  store: read("app/src/main/java/me/bmax/apatch/dsh/WorkflowStore.kt"),
-  engine: read("app/src/main/java/me/bmax/apatch/dsh/WorkflowEngine.kt"),
-  grants: read("app/src/main/java/me/bmax/apatch/dsh/WorkflowGrants.kt"),
-  approvals: read("app/src/main/java/me/bmax/apatch/dsh/WorkflowApprovals.kt"),
-  bridge: read("app/src/main/java/me/bmax/apatch/dsh/WorkflowBridge.kt"),
-  perms: read("app/src/main/java/me/bmax/apatch/dsh/WorkflowPermissions.kt"),
-  native: read("app/src/main/java/me/bmax/apatch/dsh/DshNativeBridge.kt"),
-  fsbridge: read("app/src/main/java/me/bmax/apatch/dsh/DshFsBridge.kt"),
+  nodePicker: read("app/src/main/java/io/dshandroid/ui/component/WorkflowNodePicker.kt"),
+  validator: read("app/src/main/java/io/dshandroid/dsh/WorkflowValidator.kt"),
+  store: read("app/src/main/java/io/dshandroid/dsh/WorkflowStore.kt"),
+  engine: read("app/src/main/java/io/dshandroid/dsh/WorkflowEngine.kt"),
+  grants: read("app/src/main/java/io/dshandroid/dsh/WorkflowGrants.kt"),
+  approvals: read("app/src/main/java/io/dshandroid/dsh/WorkflowApprovals.kt"),
+  bridge: read("app/src/main/java/io/dshandroid/dsh/WorkflowBridge.kt"),
+  perms: read("app/src/main/java/io/dshandroid/dsh/WorkflowPermissions.kt"),
+  native: read("app/src/main/java/io/dshandroid/dsh/DshNativeBridge.kt"),
+  fsbridge: read("app/src/main/java/io/dshandroid/dsh/DshFsBridge.kt"),
   // 内嵌脚本（dsh-workflow CLI / DSL 文档 / 样例）已搬到 DshRuntimeScripts.kt。
   runtime:
-    (read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt") + "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeScripts.kt")) +
+    (read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt") + "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeScripts.kt")) +
     "\n" +
-    read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeScripts.kt"),
-  hostPrompt: read("app/src/main/java/me/bmax/apatch/dsh/DshHostPrompt.kt"),
-  engineHarness: read("app/src/main/java/me/bmax/apatch/dsh/HarnessService.kt"),
-  settings: read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt"),
-  settingsScreen: read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettingsScreen.kt"),
-  dialogs: read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowDialogs.kt"),
-  screen: read("app/src/main/java/me/bmax/apatch/ui/screen/WorkflowScreen.kt"),
-  editorScreen: read("app/src/main/java/me/bmax/apatch/ui/screen/WorkflowEditorScreen.kt"),
+    read("app/src/main/java/io/dshandroid/dsh/DshRuntimeScripts.kt"),
+  hostPrompt: read("app/src/main/java/io/dshandroid/dsh/DshHostPrompt.kt"),
+  engineHarness: read("app/src/main/java/io/dshandroid/dsh/HarnessService.kt"),
+  settings: read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt"),
+  settingsScreen: read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettingsScreen.kt"),
+  dialogs: read("app/src/main/java/io/dshandroid/ui/component/WorkflowDialogs.kt"),
+  screen: read("app/src/main/java/io/dshandroid/ui/screen/WorkflowScreen.kt"),
+  editorScreen: read("app/src/main/java/io/dshandroid/ui/screen/WorkflowEditorScreen.kt"),
   // 编辑页的内容本体（页面与审批弹窗共用）
-  editorSurface: read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowEditorSurface.kt"),
-  canvas: read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowBlueprintCanvas.kt"),
-  card: read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowNodeCard.kt"),
-  mainActivity: read("app/src/main/java/me/bmax/apatch/ui/MainActivity.kt"),
-  webUiActivity: read("app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt"),
+  editorSurface: read("app/src/main/java/io/dshandroid/ui/component/WorkflowEditorSurface.kt"),
+  canvas: read("app/src/main/java/io/dshandroid/ui/component/WorkflowBlueprintCanvas.kt"),
+  card: read("app/src/main/java/io/dshandroid/ui/component/WorkflowNodeCard.kt"),
+  mainActivity: read("app/src/main/java/io/dshandroid/ui/MainActivity.kt"),
+  webUiActivity: read("app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt"),
   buildYml: read(".github/workflows/build.yml"),
   betaYml: read(".github/workflows/beta.yml"),
   mjs: read("app/src/main/assets/dsh-folk-workflow.mjs"),
@@ -82,7 +82,7 @@ ok(!/Class\.forName|getDeclaredMethod|ScriptEngine/.test(SRC.models + SRC.valida
 // 同样不需要系统权限。我们单独成册而不是塞进动作目录：目录里的 Action 强制要求
 // cap/method/path 且门禁核对端点存在，计算类没有端点，硬塞就得编假端点。
 {
-  const compute = read("app/src/main/java/me/bmax/apatch/dsh/WorkflowCompute.kt");
+  const compute = read("app/src/main/java/io/dshandroid/dsh/WorkflowCompute.kt");
   ok(/"compute"/.test(SRC.models), "动作类型含 compute（纯计算）");
   ok(compute.length > 3000, "能读到计算动作册");
   // ── 面板图标必须按**动作**取，不能按节点类型 ──
@@ -104,9 +104,9 @@ ok(!/Class\.forName|getDeclaredMethod|ScriptEngine/.test(SRC.models + SRC.valida
   {
     const card = SRC.card;
     const iconCount = (card.match(/"[a-z0-9_]+" -> Icons\.Filled\.[A-Za-z]+/g) || []).length;
-    const catalogIds = (read("app/src/main/java/me/bmax/apatch/dsh/WorkflowActionCatalog.kt")
+    const catalogIds = (read("app/src/main/java/io/dshandroid/dsh/WorkflowActionCatalog.kt")
       .match(/^\s{8}"[a-z0-9_]+", /gm) || []).length;
-    const computeIds = (read("app/src/main/java/me/bmax/apatch/dsh/WorkflowCompute.kt")
+    const computeIds = (read("app/src/main/java/io/dshandroid/dsh/WorkflowCompute.kt")
       .match(/Compute\("[a-z0-9_]+"/g) || []).length;
     ok(iconCount >= catalogIds + computeIds,
       "每个动作都有专属图标（图标 " + iconCount + " >= 动作 " + (catalogIds + computeIds) + "）");
@@ -269,7 +269,7 @@ ok(/fromHold -> false/.test(SRC.engineHarness), "HOLD 不会拉起容器（纯 s
   const body = line ? line[1] : "";
   ok(!/[^\x00-\x7F]/.test(body), "CLI 字面量纯 ASCII（既有 check-native-cli 的规矩）");
   // CLI 字面量在 DshRuntimeScripts，写入点在 DshRuntimeInstall（拆分后不在同一个文件）。
-  ok(/"dsh-workflow" to (?:DshRuntime\.)?WORKFLOW_CLI_SCRIPT/.test(SRC.runtime + "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt")),
+  ok(/"dsh-workflow" to (?:DshRuntime\.)?WORKFLOW_CLI_SCRIPT/.test(SRC.runtime + "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt")),
     "CLI 被写进 /usr/local/bin");
   ok(/--reason is required/.test(body), "CLI 强制 --reason（与端点一致）");
   ok(/\/workflow\/status/.test(body) && /\/workflow\/cancel/.test(body), "CLI 覆盖状态与取消");
@@ -434,14 +434,14 @@ ok(/@Destination<RootGraph>/.test(SRC.screen) && /fun WorkflowScreen\(navigator:
 ok(/KEY_WORKFLOW_ENABLED/.test(SRC.screen), "页面能开关总开关");
 ok(/WorkflowPermissions\.Gate\.submit/.test(SRC.screen), "页面自己运行也要过权限检查");
 // 单步输出必须边读边截：一条 ls -R / 死循环 echo 以前会把整份输出攒在内存里（P2-1b）
-ok(/private const val MAX_STEP_OUTPUT_CHARS = \d+/.test(read("app/src/main/java/me/bmax/apatch/dsh/WorkflowEngine.kt")),
+ok(/private const val MAX_STEP_OUTPUT_CHARS = \d+/.test(read("app/src/main/java/io/dshandroid/dsh/WorkflowEngine.kt")),
   "工作流单步输出没有上限常量");
-ok(/if \(kept < MAX_STEP_OUTPUT_CHARS\)/.test(read("app/src/main/java/me/bmax/apatch/dsh/WorkflowEngine.kt")),
+ok(/if \(kept < MAX_STEP_OUTPUT_CHARS\)/.test(read("app/src/main/java/io/dshandroid/dsh/WorkflowEngine.kt")),
   "读线程里没有按上限丢弃（还是读完才截）");
 
 // 桥那条路（agent 调 workflow_run）过去**没有**权限预检：声明了能力、系统权限没给也能跑起来。
 // 审计 P1-2a：两条路必须同一套判据（缺失 → 弹窗 → 等结论 → 不给就 403）。
-const wfBridge = read("app/src/main/java/me/bmax/apatch/dsh/WorkflowBridge.kt");
+const wfBridge = read("app/src/main/java/io/dshandroid/dsh/WorkflowBridge.kt");
 ok(/WorkflowPermissions\.missing\(ctx, effective\.effectiveCaps\)/.test(wfBridge),
   "桥的 RUN 分支没有做系统权限预检（与工作流页不一致）");
 ok(/kind == WorkflowApprovals\.Kind\.RUN/.test(wfBridge) &&
@@ -493,7 +493,7 @@ ok(/if \(patchLines\.isEmpty\(\)\) onCancel\(\) else confirmDiscard = true/.test
   "编辑页有改动时返回要先确认（一键点掉等于无声清空用户改了几分钟的东西）");
 // 草稿落盘这条**故意没做**：审批只存在于内存里（进程一死这次审批就没了），
 // 恢复出来的草稿没有去处。留着 saveDraft/loadDraft 没人调用就是死代码，所以删掉了。
-ok(!/workflowDraftDir|saveDraft|loadDraft|clearDraft/.test(SRC.store + read("app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt")),
+ok(!/workflowDraftDir|saveDraft|loadDraft|clearDraft/.test(SRC.store + read("app/src/main/java/io/dshandroid/dsh/DshEnv.kt")),
   "没有没人调用的草稿 API（审批是内存态的，草稿恢复无去处）");
 
 // 项目内部符号的导入：check-imports 只管 androidx/Compose 那一类，这三次 CI 红全栽在
@@ -515,16 +515,16 @@ ok(!/workflowDraftDir|saveDraft|loadDraft|clearDraft/.test(SRC.store + read("app
       // 自己声明的符号不用导入（用 includes 而不是正则：这里已经有三层转义，正则太容易写错）
       const declared = text.includes("fun " + sym) || text.includes("class " + sym) ||
         text.includes("object " + sym) || text.includes("val " + sym);
-      // Workflow* 已迁 :ext-workflow（收口轮），包名是 me.bmax.apatch.dsh.workflow。
+      // Workflow* 已迁 :ext-workflow（收口轮），包名是 io.dshandroid.dsh.workflow。
       // 两种包名都算导入：迁移期两侧共存，不该为了门禁把代码改回去。
-      return !declared && !text.includes("import me.bmax.apatch.dsh." + sym) &&
-        !text.includes("import me.bmax.apatch.dsh.workflow." + sym);
+      return !declared && !text.includes("import io.dshandroid.dsh." + sym) &&
+        !text.includes("import io.dshandroid.dsh.workflow." + sym);
     });
     ok(missing.length === 0, name + " 用到的 dsh 符号都导入了" + (missing.length ? "，缺 " + missing.join(",") : ""));
     // dsh_strings.xml 已迁到 :core-res，引用写成 CoreR.string.*，对应
-    // import me.bmax.apatch.res.R as CoreR。两种前缀都要认。
+    // import io.dshandroid.res.R as CoreR。两种前缀都要认。
     if (/(?:Core)?R\.(string|drawable|plurals)\./.test(text)) {
-      ok(/import me\.bmax\.apatch\.(res\.R as CoreR|R)\b/.test(text),
+      ok(/import io\.dshandroid\.(res\.R as CoreR|R)\b/.test(text),
         name + " 引用了 R.* 就必须 import 对应的 R");
     }
   }
@@ -741,8 +741,8 @@ console.log("\u2500 #16c 步骤状态是 7 态，id 是落盘值，不能改名/
 
 console.log("\u2500 #16d 蓝图节点卡与画布（阶段 2）");
 {
-  const card = read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowNodeCard.kt");
-  const canvas = read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowBlueprintCanvas.kt");
+  const card = read("app/src/main/java/io/dshandroid/ui/component/WorkflowNodeCard.kt");
+  const canvas = read("app/src/main/java/io/dshandroid/ui/component/WorkflowBlueprintCanvas.kt");
   ok(card.length > 800 && canvas.length > 800, "两个新组件文件都在");
   ok(!/Color\(0x/i.test(card + canvas), "新组件里没有硬编码颜色（只用 MaterialTheme.colorScheme）");
   ok(/MaterialTheme\.colorScheme\.error/.test(card) && /MaterialTheme\.colorScheme\.tertiary/.test(card),
@@ -760,7 +760,7 @@ console.log("\u2500 #16d 蓝图节点卡与画布（阶段 2）");
   // 包成一个套索 —— 真机截图就是这个。
   // 这条断言钉的是"两个量是两个名字"：走廊必须来自 LINK_CORRIDOR_DP，
   // 画布上不得再出现硬编码 24dp 当作 corridor。
-  const linkPath = read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowLinkPath.kt");
+  const linkPath = read("app/src/main/java/io/dshandroid/ui/component/WorkflowLinkPath.kt");
   ok(/LINK_CORRIDOR_DP/.test(linkPath) && /LINK_CORRIDOR_DP\.dp\.toPx\(\)/.test(canvas),
     "画布：连线走廊来自 LINK_CORRIDOR_DP（不是画布网格步长）");
   ok(!/corridor\s*=\s*24\.dp/.test(canvas),
@@ -784,12 +784,12 @@ console.log("\u2500 #16d 蓝图节点卡与画布（阶段 2）");
   // 这条是补的：上一版我写了 `WorkflowNodeType.LOG`，而枚举里根本没有 LOG ——
   // 44 个本地门禁一个都没报，靠 CI 编译才发现（Unresolved reference 'LOG'）。
   // 门禁读不到枚举定义就不要猜，直接拿 models 里的真实值逐条比对。
-  const models = read("app/src/main/java/me/bmax/apatch/dsh/WorkflowModels.kt");
+  const models = read("app/src/main/java/io/dshandroid/dsh/WorkflowModels.kt");
   const enumBody = models.slice(models.indexOf("enum class WorkflowNodeType"));
   const realTypes = [...enumBody.slice(0, enumBody.indexOf("companion object"))
     .matchAll(/([A-Z_]+)\("([a-z]+)"\)/g)].map((m) => m[1]);
   ok(realTypes.length === 6, "WorkflowNodeType 有 6 个取值（" + realTypes.join("/") + "）");
-  const iconFn = canvas + read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowEditorSurface.kt");
+  const iconFn = canvas + read("app/src/main/java/io/dshandroid/ui/component/WorkflowEditorSurface.kt");
   // 不绑定可见性修饰符：这个函数后来从 private 提成 internal（卡片要拿它画水印），
   // 断言按 "private fun" 找就整个失效了 —— 而函数体本身没变。门禁要钉的是
   // "每个枚举值都有分支"，不是"它是不是 private"。
@@ -885,7 +885,7 @@ console.log("\u2500 #16g 编辑页是次级页面（不是覆盖层）");
 
 console.log("\u2500 #16h 坐标换算与手势结构（拖动 1:1 的契约）");
 {
-  const geo = read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowGeometry.kt");
+  const geo = read("app/src/main/java/io/dshandroid/ui/component/WorkflowGeometry.kt");
   ok(/internal object WorkflowGeometry/.test(geo) && /const val GRID_DP = 12/.test(geo), "坐标换算收成一个对象，网格 12dp");
   ok(/fun pxToDp\(px: Float, density: Float\): Float = if \(density > 0f\) px \/ density else px/.test(geo),
     "pxToDp 就是 px / density（密度非法时不放大位移）");
@@ -1092,7 +1092,7 @@ console.log("\u2500 #16j 节点选择面板：两个入口共用同一个组件"
   // 参考实现 card_normal.xml 顶部有一枚 center_horizontal、alpha 0.1 的
   // ShapeableImageView，把节点类型编码进形状，扫一眼就能分卡。
   // 我们之前完全没有它，一屏卡片全是"标题 + 参数行"，读起来要靠逐行文字。
-  const card = read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowNodeCard.kt");
+  const card = read("app/src/main/java/io/dshandroid/ui/component/WorkflowNodeCard.kt");
   ok(/nodeTypeIcon\(node\.type\)/.test(card) && /alpha\(0\.10f\)/.test(card),
     "卡片有半透明的类型水印图标（对齐参考实现的 card_normal icon）");
   // 水印是背景装饰，绝不能参与布局 —— 否则每张卡都会凭空高一截。
@@ -1376,9 +1376,9 @@ console.log("\u2500 #16m 拉线落空白：菜单选完按松手坐标建节点"
 
 console.log("\u2500 #16n 回环桥的守卫与拆分（阶段 4：DshBridgeGuard / DshBridgeSafRoutes）");
 {
-  const bridge = read("app/src/main/java/me/bmax/apatch/dsh/DshFsBridge.kt");
-  const guard = read("app/src/main/java/me/bmax/apatch/dsh/DshBridgeGuard.kt");
-  const saf = read("app/src/main/java/me/bmax/apatch/dsh/DshBridgeSafRoutes.kt");
+  const bridge = read("app/src/main/java/io/dshandroid/dsh/DshFsBridge.kt");
+  const guard = read("app/src/main/java/io/dshandroid/dsh/DshBridgeGuard.kt");
+  const saf = read("app/src/main/java/io/dshandroid/dsh/DshBridgeSafRoutes.kt");
   ok(/internal object DshBridgeGuard/.test(guard), '守卫单独成文件');
   ok(/const val WINDOW_MS = 60_000L/.test(guard) && /const val MAX_PER_WINDOW = 600/.test(guard),
     '滑动窗口 60s / 600 次每分钟');
@@ -1399,8 +1399,8 @@ console.log("\u2500 #16n 回环桥的守卫与拆分（阶段 4：DshBridgeGuard
 
 console.log("\u2500 #16o 首页阶段名只有一份映射（阶段 5：Home 收敛）");
 {
-  const shared = read("app/src/main/java/me/bmax/apatch/ui/screen/DshHomeShared.kt");
-  const dsh = read("app/src/main/java/me/bmax/apatch/ui/screen/HomeDsh.kt");
+  const shared = read("app/src/main/java/io/dshandroid/ui/screen/DshHomeShared.kt");
+  const dsh = read("app/src/main/java/io/dshandroid/ui/screen/HomeDsh.kt");
   ok(/fun dshPhaseLabelOf\(phase: DshPhase, installed: Boolean\): String/.test(shared),
     '共享侧提供按基本类型取名的唯一映射');
   ok(/fun dshPhaseLabel\(state: DshHomeUiState\): String = dshPhaseLabelOf\(state\.phase, state\.installed\)/.test(shared),
@@ -1415,8 +1415,8 @@ console.log("\u2500 #16o 首页阶段名只有一份映射（阶段 5：Home 收
 
 console.log("\u2500 #16p 回环桥分端点阈值（任务 1）");
 {
-  const guard = read("app/src/main/java/me/bmax/apatch/dsh/DshBridgeGuard.kt");
-  const bridge = read("app/src/main/java/me/bmax/apatch/dsh/DshFsBridge.kt");
+  const guard = read("app/src/main/java/io/dshandroid/dsh/DshBridgeGuard.kt");
+  const bridge = read("app/src/main/java/io/dshandroid/dsh/DshFsBridge.kt");
   ok(/private val thresholds = mapOf\(/.test(guard), '有分端点阈值表');
   ok(/"\/native\/clipboard" to 10/.test(guard), "剪贴板 10/分钟");
   ok(/"\/native\/notify" to 30/.test(guard), "通知 30/分钟");
@@ -1463,8 +1463,8 @@ console.log("\u2500 #16q 连边即时防成环（任务 2）");
 
 console.log("\u2500 #16r 解压诊断三联（任务 3 / Issue #12）");
 {
-  const ext = read("app/src/main/java/me/bmax/apatch/dsh/TarGzipExtractor.java");
-  const inst = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstaller.kt");
+  const ext = read("app/src/main/java/io/dshandroid/dsh/TarGzipExtractor.java");
+  const inst = read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstaller.kt");
   // ① 计数器必须存在**且被读取**：以前 lastSkipped/lastChmodFailures 全仓无人读，
   //    用户只看到一句「rootfs 不完整」，没有任何可判断的线索。
   ok(/public static volatile int lastChmodFailures = 0/.test(ext), 'chmod 失败有计数器');
@@ -1485,8 +1485,8 @@ console.log("\u2500 #16r 解压诊断三联（任务 3 / Issue #12）");
 
 console.log("\u2500 #16s 安装失败必须说清败在哪一步（Issue #12 追因）");
 {
-  const inst = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstaller.kt");
-  const logEvent = read("app/src/main/java/me/bmax/apatch/util/LogEvent.kt");
+  const inst = read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstaller.kt");
+  const logEvent = read("app/src/main/java/io/dshandroid/util/LogEvent.kt");
   // 核心约束：installRuntimeArchive 里每个 return false 之前都必须有一行 note()/日志。
   // 原先 5 个分支只有 1 个说话，Issue #12 的日志里只剩一句 generic 报错，排查卡了好几天。
   const body = inst.slice(
@@ -1518,7 +1518,7 @@ console.log("\u2500 #16s 安装失败必须说清败在哪一步（Issue #12 追
 
 console.log("\u2500 #16t 回退复制必须保留符号链接（Issue #12 真正的原因）");
 {
-  const inst = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstaller.kt");
+  const inst = read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstaller.kt");
   // 用户 beta.209 的日志把原因钉死了：
   //   renameTo 失败 → 回退复制 → 15ms 后 ENOENT: .../motd-news.timer
   // rootfs 里到处是悬空符号链接，跟随读取必然 ENOENT。所以复制必须先判链接、原样重建。
@@ -1540,8 +1540,8 @@ console.log("\u2500 #16t 回退复制必须保留符号链接（Issue #12 真正
 
 console.log("\u2500 #16u 解压进度（Issue #12 用户反馈：安装像卡死）");
 {
-  const ext = read("app/src/main/java/me/bmax/apatch/dsh/TarGzipExtractor.java");
-  const inst = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstaller.kt");
+  const ext = read("app/src/main/java/io/dshandroid/dsh/TarGzipExtractor.java");
+  const inst = read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstaller.kt");
   // 解压要几十秒，界面此前只停在「开始解压安装…」→ 看起来像卡死
   ok(/public interface ProgressListener/.test(ext), '解压器暴露进度回调');
   ok(/void onProgress\(long extractedBytes, long totalTarBytes\)/.test(ext), '回调带已解/总量两个数');
@@ -1562,12 +1562,12 @@ console.log("\u2500 #16u 解压进度（Issue #12 用户反馈：安装像卡死
 
 console.log("\u2500 #16v chroot 启动方式（真 root，实验性）");
 {
-  const rt = read("app/src/main/java/me/bmax/apatch/dsh/ContainerRuntime.kt");
+  const rt = read("app/src/main/java/io/dshandroid/dsh/ContainerRuntime.kt");
   // proot 相关实现已拆到 DshExec.kt（DshRuntime 只留薄壳），两处都要读。
-  const dr = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt") + "\n" +
-    read("app/src/main/java/me/bmax/apatch/dsh/DshExec.kt") + "\n" +
-    read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt");
-  const fs2 = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt");
+  const dr = read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt") + "\n" +
+    read("app/src/main/java/io/dshandroid/dsh/DshExec.kt") + "\n" +
+    read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt");
+  const fs2 = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt");
   ok(/class Chroot\(private val ctx: Context\) : ContainerRuntime/.test(rt), '有 Chroot 运行时实现');
   ok(/override fun id\(\) = "chroot"/.test(rt), 'id 是 chroot');
   // 可用性 = **su 能不能拿到 uid 0**，不是「沙箱可用」，也**不是**「特权通道已启用」。
@@ -1621,12 +1621,12 @@ console.log("\u2500 #16v chroot 启动方式（真 root，实验性）");
 
 console.log("\u2500 #16w chroot 的 su 路径探测与三处回退（真机反馈）");
 {
-  const ps = read("app/src/main/java/me/bmax/apatch/dsh/PrivilegedShell.kt");
-  const rt = read("app/src/main/java/me/bmax/apatch/dsh/ContainerRuntime.kt");
+  const ps = read("app/src/main/java/io/dshandroid/dsh/PrivilegedShell.kt");
+  const rt = read("app/src/main/java/io/dshandroid/dsh/ContainerRuntime.kt");
   // proot 相关实现已拆到 DshExec.kt（DshRuntime 只留薄壳），两处都要读。
-  const dr = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt") + "\n" +
-    read("app/src/main/java/me/bmax/apatch/dsh/DshExec.kt") + "\n" +
-    read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt");
+  const dr = read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt") + "\n" +
+    read("app/src/main/java/io/dshandroid/dsh/DshExec.kt") + "\n" +
+    read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt");
   // 真机日志：`/system/bin/sh: su: inaccessible or not found` —— 写死 su 必然失败
   ok(/fun resolveSuPath\(ctx: Context\): String\?/.test(ps), '有 su 路径探测');
   ok(/\/debug_ramdisk\/su/.test(ps) && /\/data\/adb\/ksu\/bin\/su/.test(ps),
@@ -1646,7 +1646,7 @@ console.log("\u2500 #16w chroot 的 su 路径探测与三处回退（真机反�
     '解析不到 su 就返回 null（先读缓存、拿不到才探测，而不是拼一条注定失败的 argv）');
   // 反证：hostFacts 里**不能**直接探测
   ok(!/suPath = PrivilegedShell\.resolveSuPath/.test(
-    read('app/src/main/java/me/bmax/apatch/APatchApp.kt')),
+    read('app/src/main/java/io/dshandroid/APatchApp.kt')),
     'hostFactsProvider 不直接探测 su 路径（那是主线程热路径，会卡开屏）');
   ok(/shellQuote\(su\) \+ " -c " \+ shellQuote/.test(rt), 'argv 用的是解析出的 su 绝对路径');
   // 关键陷阱：chroot 的 baseArgv 是空列表，简单回退会拼出非法 argv
@@ -1660,9 +1660,9 @@ console.log("\u2500 #16w chroot 的 su 路径探测与三处回退（真机反�
 console.log("\u2500 #16x proot 的 NEEDED 依赖必须无条件就位（真机回归）");
 {
   // proot 相关实现已拆到 DshExec.kt（DshRuntime 只留薄壳），两处都要读。
-  const dr = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt") + "\n" +
-    read("app/src/main/java/me/bmax/apatch/dsh/DshExec.kt") + "\n" +
-    read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt");
+  const dr = read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt") + "\n" +
+    read("app/src/main/java/io/dshandroid/dsh/DshExec.kt") + "\n" +
+    read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt");
   // 背景（OnePlus PLQ110 / Android 17 / beta.212 真机）：
   //   CANNOT LINK EXECUTABLE \".../lib/libproot.so\": library \"libtalloc.so.2\" not found
   // 根因：ensureRuntimeFiles() 曾按「当前选中的运行时」跳过复制，而 prootBaseArgv() 是全局
@@ -1683,11 +1683,11 @@ console.log("\u2500 #16x proot 的 NEEDED 依赖必须无条件就位（真机�
 
 console.log("\u2500 #16y chroot 启动脚本不得双层转义 + proot 前提无条件就位（issue #12）");
 {
-  const rt = read("app/src/main/java/me/bmax/apatch/dsh/ContainerRuntime.kt");
+  const rt = read("app/src/main/java/io/dshandroid/dsh/ContainerRuntime.kt");
   // proot 相关实现已拆到 DshExec.kt（DshRuntime 只留薄壳），两处都要读。
-  const dr = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt") + "\n" +
-    read("app/src/main/java/me/bmax/apatch/dsh/DshExec.kt") + "\n" +
-    read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt");
+  const dr = read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt") + "\n" +
+    read("app/src/main/java/io/dshandroid/dsh/DshExec.kt") + "\n" +
+    read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt");
   // ── 启动脚本：guest argv 逐项传参（「双层转义」那套归因是误判，真凶见 #16z） ──
   // 语义断言：脚本必须把位置参数摊开成 "$@"。
   // 不去精确匹配转义后的字面量 —— 那样会随 raw string / 普通字符串的写法变化，
@@ -1729,8 +1729,8 @@ console.log("\u2500 #16y chroot 启动脚本不得双层转义 + proot 前提无
 
 console.log("\u2500 #16z launch.sh 的真凶与启动前自检（issue #12 第三轮）");
 {
-  const rt = read("app/src/main/java/me/bmax/apatch/dsh/ContainerRuntime.kt");
-  const fs2 = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt");
+  const rt = read("app/src/main/java/io/dshandroid/dsh/ContainerRuntime.kt");
+  const fs2 = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt");
   // 真凶：`val mnt = "\${'$'}MNT"` 在**普通字符串**里不是 `$MNT`，而是字面量 `${'$'}MNT` ——
   // mksh 解析这个字面量会在 EOF 处报 `no closing quote`，而且报的行号是**最后一行 +1**，
   // 所以三轮排查都被引到「exec 那一行」上去。已用 mksh -n 在真脚本上复现与验证。
@@ -1762,7 +1762,7 @@ console.log("\u2500 #16z launch.sh 的真凶与启动前自检（issue #12 第�
     "先 bind rootfs 到 $MNT 再 chroot $MNT（否则挂载点全在 rootfs 之外，容器看不到 /dev /proc /sdcard）");
   ok(!/exec chroot/.test(assetCode), "不能用 exec chroot 收尾");
   // chroot 失败必须能回退 proot；切回 proot 前要有属主兜底
-  const dshRuntime = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt");
+  const dshRuntime = read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt");
   ok(!/runtimeId\(\) == "proroot" && noteProrootFailure\(/.test(dshRuntime),
     "noteProrootFailure 的调用点不得写死 proroot（否则 chroot 的回退分支不可达）");
   ok(/private fun repairRootfsOwnership\(\)/.test(dshRuntime),
@@ -1819,7 +1819,7 @@ console.log("\u2500 #17 用户自己也能建/改流程");
   // FunctionSettings 的入口层与分类页正是同一 Destination 的两个实例（只差 group 参数），
   // 所以加 launchSingleTop 会让栈里只剩一份 —— 再从深度清理/工作流返回就落回首页。
   // 用户报的「功能内部页面点返回直接回首页」就是这个。
-  const fsScreen = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettingsScreen.kt");
+  const fsScreen = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettingsScreen.kt");
   const groupNav = [...fsScreen.matchAll(/navigate\(\s*FunctionSettingsScreenDestination\([^)]*group = [^)]*\)\s*\)(\s*\{[^}]*\})?/g)];
   ok(groupNav.length >= 2, "能找到进入分类页的导航（应为 2 处：搜索直达 + 点分类）");
   ok(groupNav.every(m => !/launchSingleTop/.test(m[1] || "")),
@@ -2172,8 +2172,8 @@ async function checkCli() {
 // 不存在），用户看到的是 A、设备上做的是 B，而批准弹窗按 A 渲染 —— 那是最坏的一类 bug，
 // 且只会在运行时暴露。所以：目录里每个 (method, path) 都必须在桥的 dispatch 里**逐字**出现。
 {
-  const catalog = read("app/src/main/java/me/bmax/apatch/dsh/WorkflowActionCatalog.kt");
-  const bridge = read("app/src/main/java/me/bmax/apatch/dsh/DshNativeBridge.kt");
+  const catalog = read("app/src/main/java/io/dshandroid/dsh/WorkflowActionCatalog.kt");
+  const bridge = read("app/src/main/java/io/dshandroid/dsh/DshNativeBridge.kt");
   const pairs = [...catalog.matchAll(/"([A-Z]+)",\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]);
   ok(pairs.length >= 30, "动作目录条目过少（" + pairs.length + " 条），卡片没铺满");
   let missing = [];
@@ -2193,15 +2193,15 @@ async function checkCli() {
     /(?:DshNativeBridge|SeamRegistry\.nativeBridge\(\))\.handle\(ctx, spec\.method, spec\.path/.test(engine),
     "引擎没有把原生动作真的走一遍桥（NATIVE 分支缺失或绕成 shell）");
   // 校验器必须认 bridge 动作，否则写错的 id 会一直到运行时才报
-  const validator = read("app/src/main/java/me/bmax/apatch/dsh/WorkflowValidator.kt");
+  const validator = read("app/src/main/java/io/dshandroid/dsh/WorkflowValidator.kt");
   ok(/WorkflowActionCatalog\.byId\(n\.config\("bridge"\)\)/.test(validator),
     "校验器没有核对 bridge 动作 id");
   // 能力必须自动算进来：只查手工声明的话，用卡片搭的流程可以一项都不声明
-  ok(/val WorkflowDefinition\.effectiveCaps/.test(read("app/src/main/java/me/bmax/apatch/dsh/WorkflowModels.kt")) &&
+  ok(/val WorkflowDefinition\.effectiveCaps/.test(read("app/src/main/java/io/dshandroid/dsh/WorkflowModels.kt")) &&
     /def\.effectiveCaps/.test(validator) && /def\.effectiveCaps/.test(engine),
     "原生动作用的能力没有被自动算进 declaredCaps（批准弹窗会漏项）");
   // 参数编辑器的字段必须由目录生成，而不是又一串手写键名
-  const fields = read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowNodeFields.kt");
+  const fields = read("app/src/main/java/io/dshandroid/ui/component/WorkflowNodeFields.kt");
   ok(/for \(p in spec\.params\)/.test(fields) && /spec\.configKey\(p\)/.test(fields),
     "原生动作的参数控件没有从动作目录生成（会漏字段）");
 }
@@ -2211,7 +2211,7 @@ async function checkCli() {
 // 这一组的重点是**迁移不改行为**：一份 v1 的定义用 v2 的读法解析出来必须完全等价
 // （每条边都是控制流、引脚为空），而不是"升级后流程跑不通了"。
 {
-  const models = read("app/src/main/java/me/bmax/apatch/dsh/WorkflowModels.kt");
+  const models = read("app/src/main/java/io/dshandroid/dsh/WorkflowModels.kt");
   // 版本 3 = 接线模型重写（参数变成带类型、可接线的针脚）。
   // 用户已明确「不必兼容旧流程，只要提醒该流程检测为旧格式、已失效」
   ok(/const val SCHEMA_VERSION = 3/.test(models), "schema 版本已抬到 3（接线模型重写）");
@@ -2239,13 +2239,13 @@ async function checkCli() {
   ok(/fun dataInputKeysOf\(node: WorkflowNode\)/.test(models),
     "数据入口键有唯一权威定义（在 DSL 层，不是 UI 层）");
 
-  const engine = read("app/src/main/java/me/bmax/apatch/dsh/WorkflowEngine.kt");
+  const engine = read("app/src/main/java/io/dshandroid/dsh/WorkflowEngine.kt");
   ok(/val node = applyDataEdges\(def, resolved, outputs, vars, branches\)/.test(engine),
     "执行前把数据边接到 config 上");
   ok(/private fun coerceValue\(raw: String, dataType: String\)/.test(engine),
     "数据边按声明类型收敛（否则文字会喂进 number 参数）");
 
-  const validator = read("app/src/main/java/me/bmax/apatch/dsh/WorkflowValidator.kt");
+  const validator = read("app/src/main/java/io/dshandroid/dsh/WorkflowValidator.kt");
   ok(/if \(e\.kind == WorkflowEdgeKind\.DATA\) \{/.test(validator),
     "校验器把数据边与控制流边分开查");
   ok(/数据边不能带 when/.test(validator), "数据边不允许带 when（它不决定走哪条路）");
@@ -2257,14 +2257,14 @@ async function checkCli() {
   ok(/def\.schemaVersion < WorkflowSchema\.MIN_SUPPORTED_VERSION/.test(validator),
     "校验器的版本判据是区间，不是精确相等");
 
-  const canvas = read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowBlueprintCanvas.kt");
+  const canvas = read("app/src/main/java/io/dshandroid/ui/component/WorkflowBlueprintCanvas.kt");
   ok(/edge\.kind == WorkflowEdgeKind\.DATA/.test(canvas), "画布认得出数据边");
   ok(/private fun dataPinIdOf\(/.test(canvas) && /fromPin\.startsWith\("var:"\) -> "var"/.test(canvas),
     "数据边从**自己的**针脚出发（不是卡片右上角）");
   ok(/val isData = edge\.kind == WorkflowEdgeKind\.DATA/.test(canvas),
     "数据边与分支边画得不一样（否则用户会以为数据边也是分支");
 
-  const surface = read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowEditorSurface.kt");
+  const surface = read("app/src/main/java/io/dshandroid/ui/component/WorkflowEditorSurface.kt");
   ok(/WorkflowValidator\.addDataEdge\(/.test(surface), "编辑页从数据针脚拉出的线落成数据边");
   ok(/fun dataSourceFor\(/.test(surface) && /"var:\$varName"/.test(surface),
     "extract 拉出的是变量（var:名字），其余是 step:id");
@@ -2276,7 +2276,7 @@ async function checkCli() {
 // 行顺序（有值的必须先占名额）与项目符号（无权限要看得见）。两者错了都不会报错，
 // 只会在真机上表现为"看不出这卡配了什么" / "不知道为什么跑不了"。
 {
-  const card = read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowNodeCard.kt");
+  const card = read("app/src/main/java/io/dshandroid/ui/component/WorkflowNodeCard.kt");
   // 签名多了一个 linkedKeys 参数（三档展开的 NONE 档要知道哪些参数接了线），
   // 断言只要求「函数存在且以 node 为第一参数」，不再苛求单参数形式。
   ok(/private fun cardParamRows\(\s*\n?\s*node: WorkflowNode/.test(card),
@@ -2438,7 +2438,7 @@ async function checkCli() {
 
 console.log("\u2500 #16k 卡片可编辑 / 悬浮层定位 / 虚线框跟着选中态");
 {
-  const card = read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowNodeCard.kt");
+  const card = read("app/src/main/java/io/dshandroid/ui/component/WorkflowNodeCard.kt");
   const e = SRC.editorSurface;
   // 参数必须在卡上直接改 —— 用户的原话是「参数都是在卡片本身上的」。
   ok(/BasicTextField\(/.test(card) && /onValueChange = \{ onEdit\?\.invoke\(row\.key, it\) \}/.test(card),
@@ -2526,8 +2526,8 @@ console.log("\u2500 #16k 卡片可编辑 / 悬浮层定位 / 虚线框跟着选�
 
 console.log("\u2500 #16l 展开三档 / 锁定（对齐 TouchTool ActionCard + PinView.expand）");
 {
-  const card = read("app/src/main/java/me/bmax/apatch/ui/component/WorkflowNodeCard.kt");
-  const models = read("app/src/main/java/me/bmax/apatch/dsh/WorkflowModels.kt");
+  const card = read("app/src/main/java/io/dshandroid/ui/component/WorkflowNodeCard.kt");
+  const models = read("app/src/main/java/io/dshandroid/dsh/WorkflowModels.kt");
   const canvas = SRC.canvas;
 
   // 三档循环必须完整：NONE → HALF → FULL → NONE。少了任一档，用户就出不来。
@@ -2648,7 +2648,7 @@ console.log("\u2500 #16l 展开三档 / 锁定（对齐 TouchTool ActionCard + P
 
 console.log("\u2500 #16m 接线模型：类型表 / 输入端单线 / 结果出口");
 {
-  const models = read("app/src/main/java/me/bmax/apatch/dsh/WorkflowModels.kt");
+  const models = read("app/src/main/java/io/dshandroid/dsh/WorkflowModels.kt");
   const validator = SRC.validator;
 
   // 类型表：同类可接、ANY 万能、其余不接（不做隐式转换）。
@@ -2678,7 +2678,7 @@ console.log("\u2500 #16m 接线模型：类型表 / 输入端单线 / 结果出�
 
 console.log("\u2500 #16n 流程内变量（定义期声明 → 运行期种入）");
 {
-  const models = read("app/src/main/java/me/bmax/apatch/dsh/WorkflowModels.kt");
+  const models = read("app/src/main/java/io/dshandroid/dsh/WorkflowModels.kt");
 
   // 变量分两层：定义里是「声明」，运行记录里是「这一次的取值」。
   // 合在一起会让「改变量初值」污染历史运行记录。

@@ -17,7 +17,7 @@ const root = path.resolve(__dirname, '..');
 const read = (p) => require("./_paths.js").read(p);
 const must = (c, m) => { if (!c) errors.push(m); };
 
-const src = read('app/src/main/java/me/bmax/apatch/dsh/DshFsBridge.kt');
+const src = read('app/src/main/java/io/dshandroid/dsh/DshFsBridge.kt');
 const slice = (from, to) => {
   const a = src.indexOf(from);
   const b = src.indexOf(to, a + 1);

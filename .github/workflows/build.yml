@@ -1,4 +1,4 @@
-name: Build DSH-Folk
+name: Build DSH
 
 on:
   push:
@@ -123,7 +123,7 @@ jobs:
               echo "::error::debug APK for ${abi} not produced"
               continue
             fi
-            OUT="DSH-Folk-Debug-${SHORT}-${abi}.apk"
+            OUT="DSH-Debug-${SHORT}-${abi}.apk"
             mv "$APK" "$OUT"
             sha256sum "$OUT" > "$OUT.sha256"
             echo "  $OUT  $(stat -c %s "$OUT") bytes"
@@ -139,8 +139,8 @@ jobs:
         with:
           name: dsh-folk-debug-${{ github.sha }}
           path: |
-            DSH-Folk-Debug-*.apk
-            DSH-Folk-Debug-*.apk.sha256
+            DSH-Debug-*.apk
+            DSH-Debug-*.apk.sha256
           retention-days: 30
 
   build_release:
@@ -311,7 +311,7 @@ jobs:
               echo "::error::release APK for ${abi} not produced"
               continue
             fi
-            OUT="DSH-Folk-Release-${SHORT}-${abi}.apk"
+            OUT="DSH-Release-${SHORT}-${abi}.apk"
             mv "$APK" "$OUT"
             sha256sum "$OUT" > "$OUT.sha256"
             echo "  $OUT  $(stat -c %s "$OUT") bytes"
@@ -332,7 +332,7 @@ jobs:
       - name: Verify signer
         run: |
           checked=0
-          for apk in DSH-Folk-Release-*.apk; do
+          for apk in DSH-Release-*.apk; do
             [ -f "$apk" ] || continue
             echo "== $apk"
             keytool -printcert -jarfile "$apk" > signer.txt
@@ -358,6 +358,6 @@ jobs:
         with:
           name: dsh-folk-release-${{ github.sha }}
           path: |
-            DSH-Folk-Release-*.apk
-            DSH-Folk-Release-*.apk.sha256
+            DSH-Release-*.apk
+            DSH-Release-*.apk.sha256
           retention-days: 30

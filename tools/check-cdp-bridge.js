@@ -48,8 +48,8 @@ function code(src) {
 
 console.log("H3 内建 CDP 转发器");
 
-const BRIDGE = "app/src/main/java/me/bmax/apatch/dsh/DshCdpBridge.kt";
-const INSTALL = "app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt";
+const BRIDGE = "app/src/main/java/io/dshandroid/dsh/DshCdpBridge.kt";
+const INSTALL = "app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt";
 
 ok(exists(BRIDGE), "DshCdpBridge.kt 存在");
 ok(exists(INSTALL), "DshRuntimeInstall.kt 存在");

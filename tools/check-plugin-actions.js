@@ -14,13 +14,13 @@ const root = path.resolve(__dirname, '..');
 const read = (p) => require("./_paths.js").read(p);
 const must = (c, m) => { if (!c) errors.push(m); };
 
-const vm = read('app/src/main/java/me/bmax/apatch/ui/viewmodel/DshPluginViewModel.kt');
-const screen = read('app/src/main/java/me/bmax/apatch/ui/screen/DshPluginScreen.kt');
-const detail = read('app/src/main/java/me/bmax/apatch/ui/component/DshPluginDetail.kt');
-const store = read('app/src/main/java/me/bmax/apatch/ui/screen/DshPluginStoreScreen.kt');
+const vm = read('app/src/main/java/io/dshandroid/ui/viewmodel/DshPluginViewModel.kt');
+const screen = read('app/src/main/java/io/dshandroid/ui/screen/DshPluginScreen.kt');
+const detail = read('app/src/main/java/io/dshandroid/ui/component/DshPluginDetail.kt');
+const store = read('app/src/main/java/io/dshandroid/ui/screen/DshPluginStoreScreen.kt');
 const zh = read('app/src/main/res/values-zh-rCN/dsh_strings.xml');
 const en = read('app/src/main/res/values/dsh_strings.xml');
-const dshRuntime = read('app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt');
+const dshRuntime = read('app/src/main/java/io/dshandroid/dsh/DshRuntime.kt');
 
 // ---- 1. 动作种类：停止按钮要跟着动作说 ----
 must(/enum class PluginActionKind \{ Install, Update, Uninstall, Toggle, Local, Repair \}/.test(vm),
@@ -110,7 +110,7 @@ must(/delay\(8_000\)/.test(detail), '详情面板的确认态没有自动复位'
 must(/ButtonDefaults\.outlinedButtonColors\(/.test(detail), '详情面板确认态没有变红');
 
 // ---- 7b. 命令拼接：值一律走 shellQuoted（不许再手写 '\$x'） ----
-const repo = read('app/src/main/java/me/bmax/apatch/dsh/DshPluginRepo.kt');
+const repo = read('app/src/main/java/io/dshandroid/dsh/DshPluginRepo.kt');
 // 手写单引号包插值的写法：值里带一个 ' 就会把整条命令的引号配平打乱，
 // 容器里表现为 `bash -c: line 1: unexpected EOF while looking for matching \`'\``。
 must(!/dshPlugin\("[^"]*'\$/.test(repo),

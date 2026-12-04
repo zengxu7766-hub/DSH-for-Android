@@ -22,15 +22,15 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const read = (p) => require("./_paths.js").read(p);
 
-const OWN = read("app/src/main/java/me/bmax/apatch/dsh/A11yOwn.kt");
-const A11Y = read("app/src/main/java/me/bmax/apatch/dsh/DshA11y.kt");
-const ENV = read("app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt");
-const CAPS = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/PermissionCapsScreens.kt");
-const HUB = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/PermissionHubScreen.kt");
-const MAIN = read("app/src/main/java/me/bmax/apatch/ui/MainActivity.kt");
-const WEBUI = read("app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt");
-const MIRROR = read("app/src/main/java/me/bmax/apatch/dsh/DisplayMirror.kt");
-const PROMPT = read("app/src/main/java/me/bmax/apatch/dsh/DshHostPrompt.kt");
+const OWN = read("app/src/main/java/io/dshandroid/dsh/A11yOwn.kt");
+const A11Y = read("app/src/main/java/io/dshandroid/dsh/DshA11y.kt");
+const ENV = read("app/src/main/java/io/dshandroid/dsh/DshEnv.kt");
+const CAPS = read("app/src/main/java/io/dshandroid/ui/screen/settings/PermissionCapsScreens.kt");
+const HUB = read("app/src/main/java/io/dshandroid/ui/screen/settings/PermissionHubScreen.kt");
+const MAIN = read("app/src/main/java/io/dshandroid/ui/MainActivity.kt");
+const WEBUI = read("app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt");
+const MIRROR = read("app/src/main/java/io/dshandroid/dsh/DisplayMirror.kt");
+const PROMPT = read("app/src/main/java/io/dshandroid/dsh/DshHostPrompt.kt");
 const MJS = read("app/src/main/assets/dsh-folk-host.mjs");
 const STR_EN = read("app/src/main/res/values/dsh_strings.xml");
 const STR_ZH = read("app/src/main/res/values-zh-rCN/dsh_strings.xml");
@@ -172,13 +172,13 @@ console.log("\n── 提示词：状态进事实、开着就明说 ──");
 {
   // Batch C 之后 DshHostPrompt 在 :core-kernel，够不着 :app 的 A11yOwn。
   // 档位改由宿主注入（APatchApp 里的 setHostFactsProvider），内核只写 hf.a11yOwnMode。
-  const appSrc = read("app/src/main/java/me/bmax/apatch/APatchApp.kt");
+  const appSrc = read("app/src/main/java/io/dshandroid/APatchApp.kt");
   ok(/\.put\("a11yHideOwn", hf\.a11yOwnMode\)/.test(PROMPT) &&
     /a11yOwnMode = A11yOwn\.mode\(c\)/.test(appSrc),
     "host-facts 里带上当前档位（插件按 mtime 失效，改档位下一轮就生效）");
   ok(/private const val PLUGIN_REV = 23/.test(PROMPT),
     "插件内容版本 +1（改了 .mjs 必须抬，否则落盘的还是旧内容）");
-  ok(/keep accessibility away from DSH-Folk itself/.test(MJS),
+  ok(/keep accessibility away from DSH itself/.test(MJS),
     "常驻说明提到这个开关（讲「存在」，不讲当前档位）");
   ok(/const ownMode = str\(f\.a11yHideOwn\)/.test(MJS) &&
      /usable\.includes\('a11y'\) && \(ownMode === 'agent' \|\| ownMode === 'all'\)/.test(MJS),

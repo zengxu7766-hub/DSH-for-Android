@@ -15,7 +15,7 @@ const path = require('path');
 
 const errors = [];
 const root = path.resolve(__dirname, '..');
-const src = read("app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt");
+const src = read("app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt");
 const must = (c, m) => { if (!c) errors.push(m); };
 
 must(/private var loadedWebToken: String\? = null/.test(src), '缺 loadedWebToken：无法判断要不要重载');

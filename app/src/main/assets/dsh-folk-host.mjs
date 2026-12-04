@@ -1,4 +1,4 @@
-// DSH-Folk host-capability prompt plugin (cordis / dsh plugin, single zero-dependency ESM file).
+// DSH host-capability prompt plugin (cordis / dsh plugin, single zero-dependency ESM file).
 //
 // Purpose: tell the agent inside the container that it runs on an Android host, which extra
 // commands that host provides (dsh-fs / dsh-native), and which capabilities are actually on
@@ -266,7 +266,7 @@ const CAP_CAVEAT = {
   a11y:
     'This acts on whatever the user is looking at, not on this app. Read the tree first, then ' +
     'click by text or id rather than by coordinates: bounds are device specific. It needs the ' +
-    'user to turn on the DSH-Folk accessibility service (a SEPARATE switch from the one used ' +
+    'user to turn on the DSH accessibility service (a SEPARATE switch from the one used ' +
     'for boot autostart) and returns no_a11y_service until then. Secure windows (lock screen, ' +
     'password fields) answer no_window — the system refusing, not a bug. ' +
     'a11y screenshot is Android 11+ only (unsupported_os below that), and the system allows one at ' +
@@ -297,11 +297,11 @@ const CAP_CAVEAT = {
     'answers invalid_bounds instead of tapping a line. Prefer click over tap: ' +
     'a node click survives layout shifts. Do this only when the user asked for it in this ' +
     'turn, and never drive the UI to work around a permission the user has not granted. ' +
-    'The user can also keep accessibility away from DSH-Folk itself: with that switch on, this ' +
-    'app\'s own windows are neither readable nor operable — a tree/click/text aimed at DSH-Folk ' +
+    'The user can also keep accessibility away from DSH itself: with that switch on, this ' +
+    'app\'s own windows are neither readable nor operable — a tree/click/text aimed at DSH ' +
     'answers no_window or not_found, the reply carries hideOwn, and each windows[] entry carries ' +
     'own. That is a policy, not a bug: do not retry or route around it. If the task really is to ' +
-    'drive DSH-Folk\'s own UI, say so and let the user relax the switch.',
+    'drive DSH\'s own UI, say so and let the user relax the switch.',
   shell:
     'The host runs this for you through the channel the user picked (root / Shizuku / wireless ADB); ' +
     'you never become root inside the container. Read-only commands need the read level, anything ' +
@@ -328,7 +328,7 @@ const CAP_CAVEAT = {
     'act as if your taps are visible to them. Re-running a display command always gives the same session ' +
     'back while the virtual screen still exists (same width/height/dpi reuses that screen instead of ' +
     'stacking up new ones), so keep using the id you already have. The helper lives as long as the ' +
-    'DSH-Folk app process does — the app pings it every 10s — and exits ~15s after the app goes away; ' +
+    'DSH app process does — the app pings it every 10s — and exits ~15s after the app goes away; ' +
     'the user can also stop it from the preview page.',
 };
 
@@ -375,10 +375,10 @@ function render(f) {
   if (f === null || f.promptEnabled === false) return '';
 
   const lines = [];
-  lines.push('# Host environment: DSH-Folk (Android)');
+  lines.push('# Host environment: DSH (Android)');
   lines.push('');
   lines.push(
-    'You are running inside DSH-Folk, an Android app: Ubuntu in a proot container on a phone, not a ' +
+    'You are running inside DSH, an Android app: Ubuntu in a proot container on a phone, not a ' +
       'server. There is no display and no systemd, and the container stops when Android kills the app.'
   );
 
@@ -388,7 +388,7 @@ function render(f) {
   const release = str(f.androidRelease);
   const abi = str(f.abi);
   const runtime = str(f.containerRuntime);
-  if (version !== null) env.push('DSH-Folk ' + version);
+  if (version !== null) env.push('DSH ' + version);
   if (device !== null) env.push(device);
   if (release !== null) {
     env.push('Android ' + release + (typeof f.sdkInt === 'number' ? ' (API ' + f.sdkInt + ')' : ''));
@@ -564,7 +564,7 @@ function render(f) {
     const out = [];
     out.push(
       '**No access yet? Make the call anyway.** Such a call is not answered with a plain 403: the ' +
-        'host holds it open while a confirmation dialog appears **in the DSH-Folk app** and the user ' +
+        'host holds it open while a confirmation dialog appears **in the DSH app** and the user ' +
         'decides — Allow (level sticks), Allow once (that one call only), Deny, or nothing at all for ' +
         'about ' +
         elevateSeconds +
@@ -587,7 +587,7 @@ function render(f) {
     );
     out.push(
       '- `not_foreground` (409) — nobody can see a dialog right now, so the call was refused instead of ' +
-        'hanging on a dialog that will never appear. Ask the user to bring the DSH-Folk app to the ' +
+        'hanging on a dialog that will never appear. Ask the user to bring the DSH app to the ' +
         'front, then retry once.'
     );
     out.push('');
@@ -710,11 +710,11 @@ function render(f) {
       lines.push(
         '- Right now the "keep accessibility away from this app" switch is set to ' +
           (ownMode === 'all' ? 'every accessibility service' : 'this app\'s AI only') +
-          ': DSH-Folk\'s own windows are NOT readable or operable by the a11y tools, so point ' +
-          'tree/click/text at other apps. A request aimed at DSH-Folk answers no_window (nothing ' +
+          ': DSH\'s own windows are NOT readable or operable by the a11y tools, so point ' +
+          'tree/click/text at other apps. A request aimed at DSH answers no_window (nothing ' +
           'else readable) or not_found, with hideOwn reporting this mode and windows[].own marking ' +
           'its windows. Do not retry and do not route around it — if the user asked you to drive ' +
-          'DSH-Folk\'s own UI, tell them to set that switch to "do not filter".'
+          'DSH\'s own UI, tell them to set that switch to "do not filter".'
       );
       if (ownMode === 'all') {
         lines.push(

@@ -1,18 +1,18 @@
 <div align="center">
 
-# DSH-Folk
+# DSH
 
 [简体中文](./README.md) | [English](./README.en.md)
 
 **Android launcher for DeepSeek Harness**
 
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg?logo=gnu)](./LICENSE)
-[![Build](https://github.com/DSH-Folk/DSH-Folk/actions/workflows/build.yml/badge.svg)](https://github.com/DSH-Folk/DSH-Folk/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/DSH-Folk/DSH-Folk?logo=github)](https://github.com/DSH-Folk/DSH-Folk/releases/latest)
+[![Build](https://github.com/zengxu7766-hub/DSH-for-Android/actions/workflows/build.yml/badge.svg)](https://github.com/zengxu7766-hub/DSH-for-Android/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/DSH/DSH?logo=github)](https://github.com/zengxu7766-hub/DSH-for-Android/releases/latest)
 
 </div>
 
-DSH-Folk packages [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh) (a Node.js coding agent CLI) as a standalone Android app. On first launch, it downloads a Linux container runtime matching the device ABI (`arm64-v8a` or `x86_64`), starts `dsh web` inside proot / proroot, and provides an integrated WebUI, PTY terminal, plugin store, workflow editor, and extension system.
+DSH packages [DeepSeek Harness](https://www.npmjs.com/package/@deepseek-ai/dsh) (a Node.js coding agent CLI) as a standalone Android app. On first launch, it downloads a Linux container runtime matching the device ABI (`arm64-v8a` or `x86_64`), starts `dsh web` inside proot / proroot, and provides an integrated WebUI, PTY terminal, plugin store, workflow editor, and extension system.
 
 No root or Termux is required. If root, Shizuku, or wireless ADB is available, optional privileged features can be enabled in Settings.
 
@@ -61,12 +61,12 @@ No root or Termux is required. If root, Shizuku, or wireless ADB is available, o
 
 ## Installation
 
-Download the APK matching your device ABI from [Releases](https://github.com/DSH-Folk/DSH-Folk/releases/latest) (each accompanied by a `.sha256` checksum):
+Download the APK matching your device ABI from [Releases](https://github.com/zengxu7766-hub/DSH-for-Android/releases/latest) (each accompanied by a `.sha256` checksum):
 
-- `DSH-Folk-<version>-arm64-v8a.apk` — phones and tablets
-- `DSH-Folk-<version>-x86_64.apk` — Android emulators, Android-x86, ChromeOS
+- `DSH-<version>-arm64-v8a.apk` — phones and tablets
+- `DSH-<version>-x86_64.apk` — Android emulators, Android-x86, ChromeOS
 
-Development builds are available from [Actions](https://github.com/DSH-Folk/DSH-Folk/actions/workflows/build.yml). Update channels (Stable / Beta / Alpha) can be configured under **Settings → General → Update Channel**.
+Development builds are available from [Actions](https://github.com/zengxu7766-hub/DSH-for-Android/actions/workflows/build.yml). Update channels (Stable / Beta / Alpha) can be configured under **Settings → General → Update Channel**.
 
 ## Runtime Management
 
@@ -109,7 +109,7 @@ tools/              CI static gates and cross-module boundary checkers
 docs/               Technical documentation
 ```
 
-The internal Kotlin package stays `me.bmax.apatch` (`applicationId` is `top.funcun.dshfolk`) to preserve backward compatibility with FolkPatch themes and existing user data.
+The internal Kotlin package stays `io.dshandroid` (`applicationId` is `io.dshandroid.app`) to preserve backward compatibility with FolkPatch themes and existing user data.
 
 ## Acknowledgments
 
@@ -137,4 +137,4 @@ LINUX DO Open Source Community | [linux.do](https://linux.do)
 ## Community
 
 - QQ Group: [1109060326](https://qm.qq.com/q/t7HDoR5ACk)
-- Issues: https://github.com/DSH-Folk/DSH-Folk/issues
+- Issues: https://github.com/zengxu7766-hub/DSH-for-Android/issues

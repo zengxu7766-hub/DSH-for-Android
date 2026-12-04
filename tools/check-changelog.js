@@ -71,16 +71,16 @@ function code(src) {
 }
 
 const gradle = read("build.gradle.kts");
-const changelogKt = code(read("app/src/main/java/me/bmax/apatch/util/Changelog.kt"));
+const changelogKt = code(read("app/src/main/java/io/dshandroid/util/Changelog.kt"));
 const stringsEn = read("app/src/main/res/values/strings.xml");
 const stringsZh = read("app/src/main/res/values-zh-rCN/strings.xml");
-const checker = code(read("app/src/main/java/me/bmax/apatch/util/UpdateChecker.kt"));
-const folkClient = code(read("app/src/main/java/me/bmax/apatch/util/FolkApiClient.kt"));
+const checker = code(read("app/src/main/java/io/dshandroid/util/UpdateChecker.kt"));
+const folkClient = code(read("app/src/main/java/io/dshandroid/util/FolkApiClient.kt"));
 // 运行时安装/更新已迁到 DshRuntimeInstall.kt（Checkpoint 1 拆解）。
 // 共享状态（含两把锁）在 DshKernelState.kt。
-const runtime = code(read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt") + "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeInstall.kt") + "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshKernelState.kt"));
-const mainActivity = code(read("app/src/main/java/me/bmax/apatch/ui/MainActivity.kt"));
-const settings = code(read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt"));
+const runtime = code(read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt") + "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeInstall.kt") + "\n" + read("app/src/main/java/io/dshandroid/dsh/DshKernelState.kt"));
+const mainActivity = code(read("app/src/main/java/io/dshandroid/ui/MainActivity.kt"));
+const settings = code(read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt"));
 /** 剥 YAML 注释：注释里解释某个 flag 为什么重要，不能算作那个 flag 存在。 */
 function yml(src) {
   return src
@@ -90,8 +90,8 @@ function yml(src) {
 }
 
 const betaYml = yml(read(".github/workflows/beta.yml"));
-const home = code(read("app/src/main/java/me/bmax/apatch/ui/screen/Home.kt"));
-const dialog = code(read("app/src/main/java/me/bmax/apatch/ui/component/WelcomeGuide.kt"));
+const home = code(read("app/src/main/java/io/dshandroid/ui/screen/Home.kt"));
+const dialog = code(read("app/src/main/java/io/dshandroid/ui/component/WelcomeGuide.kt"));
 
 // ── 1. 版本号三处一致 ──
 console.log("── 版本号 ──");
@@ -141,7 +141,7 @@ if (baseName && baseCode) {
   // **每发一个正式版就把它抬到那版的 baseVersionCode()** —— 它记的是已经发出去的最高号，
   // 不是"当前版本号"。抬晚了（或忘了抬）就会出现「新版本的号低于用户已装的号」：系统按降级
   // 拒绝安装、App 的 compareVersions 也不会提示，整个更新通道静默失效。2.0.0 → 20000。
-  const PUBLISHED_FLOOR = 30500; // 已发布过的最高 baseVersionCode（3.5.0）
+  const PUBLISHED_FLOOR = 1; // 已发布过的最高 baseVersionCode（本仓库从 0.0.1 全新起步）
   ok(floor !== null && Number(baseCode[1]) >= floor && Number(baseCode[1]) >= PUBLISHED_FLOOR,
     `baseVersionCode() 不低于公式下限且盖过已发布最高号（${baseName[1]} → 下限 ${floor} / 已发 ${PUBLISHED_FLOOR}，实际 ${baseCode[1]}）`);
 }
@@ -211,8 +211,8 @@ ok(new RegExp("putString\\(Changelog\\.KEY_SHOWN_FOR").test(home),
 // 以及它在互斥分支里的位置全部钉住。
 console.log("\n── 生日彩蛋（10.8） ──");
 {
-  const egg = read("app/src/main/java/me/bmax/apatch/util/BirthdayEgg.kt");
-  const home2 = read("app/src/main/java/me/bmax/apatch/ui/screen/Home.kt");
+  const egg = read("app/src/main/java/io/dshandroid/util/BirthdayEgg.kt");
+  const home2 = read("app/src/main/java/io/dshandroid/ui/screen/Home.kt");
   const dshEn = read("app/src/main/res/values/dsh_strings.xml");
   const dshZh = read("app/src/main/res/values-zh-rCN/dsh_strings.xml");
   ok(/const val MONTH = 10/.test(egg) && /const val DAY = 8/.test(egg),
@@ -284,7 +284,7 @@ console.log("\n── 测试版通道 ──");
 // 旧断言钉的是 acceptBeta 这个布尔（check(acceptBeta = false)、if (!acceptBeta && isBeta(...))），
 // 那些写法在加了 Alpha 之后**表达不了三态**，所以断言必须改成钉新语义 ——
 // 否则门禁会把旧实现当成规范，谁改谁红。
-const channel = code(read("app/src/main/java/me/bmax/apatch/util/UpdateChannel.kt"));
+const channel = code(read("app/src/main/java/io/dshandroid/util/UpdateChannel.kt"));
 ok(/enum class UpdateChannel/.test(channel), "有 UpdateChannel 三态枚举");
 for (const id of ["stable", "beta", "alpha"]) {
   ok(channel.includes('"' + id + '"'), `通道 ${id} 有落盘 id`);
@@ -367,7 +367,7 @@ ok(/val isMandatoryBridge: Boolean = false/.test(checker),
     "提示关掉时放开闸门（否则用户手动再查一次看不到结果）");
 {
   // ── GitHub 令牌：加密存储 + 只发给 api.github.com ──
-  const token = code(read("app/src/main/java/me/bmax/apatch/util/GithubTokenStore.kt"));
+  const token = code(read("app/src/main/java/io/dshandroid/util/GithubTokenStore.kt"));
   ok(/AES\/GCM\/NoPadding/.test(token),
     "令牌用 AES-GCM 加密（GCM 自带完整性校验，密文被改过会抛而不是解出垃圾）");
   ok(/AndroidKeyStore/.test(token),
@@ -379,17 +379,17 @@ ok(/val isMandatoryBridge: Boolean = false/.test(checker),
   // 关键安全边界：令牌只能发给 api.github.com，绝不能跟着代理发出去
   // 用**原始文本**而不是 code()：code() 会剥掉 "//" 之后的内容，而这里要检查的
   // 恰好是含 "https://" 的那一行 —— 用 code() 会让断言永远为假（假红）。
-  const apiRaw = read("app/src/main/java/me/bmax/apatch/util/FolkApiClient.kt");
+  const apiRaw = read("app/src/main/java/io/dshandroid/util/FolkApiClient.kt");
   ok(apiRaw.includes('url.startsWith("https://api.github.com/")'),
     "令牌只对 api.github.com 发送（跟着 gh-proxy 发出去等于把凭据交给中间人）");
   ok(apiRaw.includes('Authorization') && apiRaw.includes('Bearer '), "带 Bearer 头");
-  const gen = code(read("app/src/main/java/me/bmax/apatch/ui/screen/settings/GeneralSettings.kt"));
+  const gen = code(read("app/src/main/java/io/dshandroid/ui/screen/settings/GeneralSettings.kt"));
   // ── 搜索索引的文案必须与卡片上的文案一致 ──
   //
   // 踩过一次：无障碍那张卡的标题是「无障碍服务保持开启」，而索引里用了它**内层开关**
   // 的文案「自动恢复」。用户照着卡片上的字去搜「无障碍」，什么也搜不到 ——
   // 索引里的字和界面上的字不是同一批。
-  const regRaw = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/SettingsRegistry.kt");
+  const regRaw = read("app/src/main/java/io/dshandroid/ui/screen/settings/SettingsRegistry.kt");
   const a11yEntry = regRaw.match(/SettingEntry\("function_a11y_recovery",\s*(?:Core)?R\.string\.(\w+),\s*(?:Core)?R\.string\.(\w+)/);
   ok(a11yEntry !== null, "无障碍恢复在搜索索引里（否则搜「无障碍」找不到）");
   if (a11yEntry) {
@@ -408,7 +408,7 @@ ok(/val isMandatoryBridge: Boolean = false/.test(checker),
   // 放宽为 internal（withLock 的 lambda 里要能调）。
   ok(/(?:private |internal )fun markInstalledIdle\(\)/.test(runtime),
     "装完不启动要落回「已安装未运行」（否则首页一直转圈）");
-  const home = code(read("app/src/main/java/me/bmax/apatch/ui/screen/HomeDsh.kt"));
+  const home = code(read("app/src/main/java/io/dshandroid/ui/screen/HomeDsh.kt"));
   ok(/if \(installed\) onStart else onInstall/.test(home),
     "未运行时主按钮按「已装/未装」分派（以前恒为「启动」，点下去却先下 150MB）");
   ok(/dsh_install_confirm_body/.test(home), "安装前有下载告知");
@@ -417,7 +417,7 @@ ok(/val isMandatoryBridge: Boolean = false/.test(checker),
 }
 {
   // ── 容器后端：无权限时弹窗而不是灰按钮 ──
-  const fs2 = code(read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt"));
+  const fs2 = code(read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt"));
   ok(/deniedBackend = "chroot"/.test(fs2) && /deniedBackend = "proroot"/.test(fs2),
     "无权限的后端点下去弹说明（灰按钮只表达「不行」，不表达「为什么」）");
   ok(/dsh_mode_chroot_denied_body/.test(fs2), "chroot 无权限有说明");
@@ -425,7 +425,7 @@ ok(/val isMandatoryBridge: Boolean = false/.test(checker),
 }
 {
   // ── 扩展：从链接 / 从文件安装 ──
-  const mkt = code(read("app/src/main/java/me/bmax/apatch/dsh/ext/ExtensionMarket.kt"));
+  const mkt = code(read("app/src/main/java/io/dshandroid/dsh/ext/ExtensionMarket.kt"));
   ok(/suspend fun installFromUrl\(/.test(mkt), "扩展支持从链接安装");
   ok(/suspend fun installFromFile\(/.test(mkt), "扩展支持从文件安装");
   // 只查"文件里有 MAX_ZIP_BYTES"不够：注释里提到就会假绿。钉住**声明**与**使用**两处。
@@ -434,7 +434,7 @@ ok(/val isMandatoryBridge: Boolean = false/.test(checker),
   ok(/if \(total > MAX_ZIP_BYTES\)/.test(mkt),
     "上限真的在读取循环里生效（只声明不比较等于没有）");
   ok(/findManifestDir/.test(mkt), "容忍多套一层目录的 zip");
-  const plug = code(read("app/src/main/java/me/bmax/apatch/ui/screen/DshPluginScreen.kt"));
+  const plug = code(read("app/src/main/java/io/dshandroid/ui/screen/DshPluginScreen.kt"));
   ok(/showExtLinkInstall/.test(plug) && /pickExtZip/.test(plug),
     "扩展页有链接与文件两个入口");
 }
@@ -448,8 +448,8 @@ ok(/val isMandatoryBridge: Boolean = false/.test(checker),
   // android:label 是**安装时**从资源解析的，运行期没有 API 能改，
   // 所以换桌面名字只能靠切换启用哪个 activity-alias。
   // 每加一个名字要同时加：两个别名（主/备用图标）+ 一个字符串资源。
-  const icon = code(read("app/src/main/java/me/bmax/apatch/util/LauncherIconUtils.kt"));
-  ok(/val NAMES = listOf\("DSH-Folk", "DSH", "DeepDroid", "DSHD"\)/.test(icon),
+  const icon = code(read("app/src/main/java/io/dshandroid/util/LauncherIconUtils.kt"));
+  ok(/val NAMES = listOf\("DSH", "DSH", "DeepDroid", "DSHD"\)/.test(icon),
     "桌面名称四个可选值在唯一来源里（UI 不再抄一遍）");
   for (const n of ["DeepDroid", "DSHD"]) {
     ok(icon.includes('"' + n + '"'), `桌面名称含 ${n}`);
@@ -463,7 +463,7 @@ ok(/val isMandatoryBridge: Boolean = false/.test(checker),
 }
 {
   // ── 扩展商店是整页，不是半窗 ──
-  const market = code(read("app/src/main/java/me/bmax/apatch/ui/component/ExtensionMarketSheet.kt"));
+  const market = code(read("app/src/main/java/io/dshandroid/ui/component/ExtensionMarketSheet.kt"));
   ok(/Scaffold\(/.test(market) && /TopAppBar\(/.test(market),
     "扩展商店用 Scaffold + TopAppBar（与插件商店同一套容器）");
   // 列表那个 520dp 上限是为「弹层高度是 wrap」加的；整页之后它变成没必要的限制。
@@ -473,7 +473,7 @@ ok(/val isMandatoryBridge: Boolean = false/.test(checker),
 {
   // 强制过渡版本必须有**实际约束**，不能只是数据类上有个字段。
   // 只加字段不加约束 = 用户照旧可以关掉对话框、跳过迁移，那个字段就成了装饰。
-  const ud = code(read("app/src/main/java/me/bmax/apatch/ui/component/UpdateDialog.kt"));
+  const ud = code(read("app/src/main/java/io/dshandroid/ui/component/UpdateDialog.kt"));
   ok(/val mandatoryBridge = status\?\.isMandatoryBridge == true/.test(ud),
     "对话框读 isMandatoryBridge");
   ok(/onDismissRequest = \{ if \(!busy && !mandatoryBridge\) onDismiss\(\) \}/.test(ud),
@@ -492,7 +492,7 @@ ok(/val isMandatoryBridge: Boolean = false/.test(checker),
 ok(/val isPrerelease: Boolean = false/.test(checker),
   "Status 带 isPrerelease，界面才能把测试版标出来");
 {
-  const ud = code(read("app/src/main/java/me/bmax/apatch/ui/component/UpdateDialog.kt"));
+  const ud = code(read("app/src/main/java/io/dshandroid/ui/component/UpdateDialog.kt"));
   ok(/isPrerelease/.test(ud), "更新对话框读 isPrerelease");
   ok(/update_beta_badge/.test(ud) && /update_beta_warning/.test(ud),
     "对话框上有测试版标记与提醒（两种提示长得一样，风险却不同）");

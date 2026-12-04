@@ -167,7 +167,7 @@ const KNOWN = {
   PackageManager: "android.content.pm.PackageManager",
   ContextCompat: "androidx.core.content.ContextCompat",
   File: "java.io.File",
-  PermissionUtils: "me.bmax.apatch.util.PermissionUtils",
+  PermissionUtils: "io.dshandroid.util.PermissionUtils",
   ComponentName: "android.content.ComponentName",
   TextToSpeech: "android.speech.tts.TextToSpeech",
   UtteranceProgressListener: "android.speech.tts.UtteranceProgressListener",
@@ -194,7 +194,7 @@ for (const rel of TARGETS) {
     // 全限定写法也算
     if (code.includes(fqn)) continue;
     // 同包不需要 import
-    if (samePkg && fqn.startsWith("me.bmax.apatch.dsh.")) continue;
+    if (samePkg && fqn.startsWith("io.dshandroid.dsh.")) continue;
     // 文件自己声明的类型当然不用 import 自己
     if (new RegExp("^(?:internal |private )?object " + cls + "\\b", "m").test(code)) continue;
     miss.push(cls + " → " + fqn);

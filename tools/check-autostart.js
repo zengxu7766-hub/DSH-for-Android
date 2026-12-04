@@ -11,10 +11,10 @@
 const fs = require("fs");
 const { read, exists } = require("./_paths.js");
 
-const A = "app/src/main/java/me/bmax/apatch/dsh/DshAutostart.kt";
-const SVC = "app/src/main/java/me/bmax/apatch/dsh/DshAutostartService.kt";
-const RCV = "app/src/main/java/me/bmax/apatch/receiver/BootCompletedReceiver.kt";
-const HS = "app/src/main/java/me/bmax/apatch/dsh/HarnessService.kt";
+const A = "app/src/main/java/io/dshandroid/dsh/DshAutostart.kt";
+const SVC = "app/src/main/java/io/dshandroid/dsh/DshAutostartService.kt";
+const RCV = "app/src/main/java/io/dshandroid/receiver/BootCompletedReceiver.kt";
+const HS = "app/src/main/java/io/dshandroid/dsh/HarnessService.kt";
 const SH = "app/src/main/assets/dsh-folk-autostart.sh";
 const A11Y = "app/src/main/res/xml/dsh_autostart_a11y.xml";
 const MANIFEST = "app/src/main/AndroidManifest.xml";
@@ -107,7 +107,7 @@ for (const m of modes) {
 }
 ok(missStr.length === 0, `每种方式都有标题与说明（${modes.length * 2} 条）` + (missStr.length ? " → 缺 " + missStr.join(",") : ""));
 // 界面上四个单选项一个不少
-const ui = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt");
+const ui = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt");
 // 用 search 而不是 indexOf 常量串：这些 item 后来都带上了 `, visible = …` 参数，写死的整串
 // 一个都匹配不到，切片成了空串 —— 下面三条断言于是全部失败，却一个字都不提真正的原因
 // （标记失效）。空切片本身也要拦住，否则以后同样的失效还得靠人去猜。
@@ -154,9 +154,9 @@ const stray = replaced.filter((p) => !placeholders.includes(p));
 ok(stray.length === 0, "没有替换脚本里不存在的占位符" + (stray.length ? " → " + stray.join(",") : ""));
 // action 必须按**运行时包名**拼，脚本填的必须就是那个函数的结果。
 //
-// 原来这里钉的是 `const val ACTION_AUTOSTART = "top.funcun.dshfolk.action.AUTOSTART"`。
+// 原来这里钉的是 `const val ACTION_AUTOSTART = "io.dshandroid.app.action.AUTOSTART"`。
 // 那条断言看着很严，实际上把**错误实现锁死了**：写死包名的 action 在两版共存
-// （正式版 top.funcun.dshfolk 与 debug 版 top.funcun.folkpatch.debug 同装）时，
+// （正式版 io.dshandroid.app 与 debug 版 io.dshandroid.app.debug 同装）时，
 // root 脚本会把**另一个 APK** 的服务拉起来 —— 而门禁一直是绿的。
 // 现在反过来钉：后缀里只有 ".action.*"，完整 action 由 context.packageName 拼。
 ok(src.hs.includes("const val ACTION_AUTOSTART_SUFFIX"), "HarnessService 定义了 ACTION_AUTOSTART_SUFFIX");

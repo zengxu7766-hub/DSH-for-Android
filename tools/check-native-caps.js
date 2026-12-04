@@ -15,9 +15,9 @@ const fs = require("fs");
 const { read, exists } = require("./_paths.js");
 
 // Cap 枚举已抽到 :core-kernel 的 NativeCap.kt（Checkpoint 2）。
-const BRIDGE = "app/src/main/java/me/bmax/apatch/dsh/DshNativeBridge.kt";
-const CAPS = "core-kernel/src/main/java/me/bmax/apatch/dsh/NativeCap.kt";
-const UI = "app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt";
+const BRIDGE = "app/src/main/java/io/dshandroid/dsh/DshNativeBridge.kt";
+const CAPS = "core-kernel/src/main/java/io/dshandroid/dsh/NativeCap.kt";
+const UI = "app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt";
 const MANIFEST = "app/src/main/AndroidManifest.xml";
 const STRINGS = "app/src/main/res/values/dsh_strings.xml";
 const PROMPT = "app/src/main/assets/dsh-folk-host.mjs";
@@ -269,7 +269,7 @@ const rtBody = bridge.slice(rtStart, bridge.indexOf("else -> emptyArray()", rtSt
 // 直接写出的 android.Manifest.permission.X
 const direct = [...new Set([...rtBody.matchAll(/android\.Manifest\.permission\.([A-Z_]+)/g)].map((m) => m[1]))];
 // PermissionUtils 里的成组权限
-const pu = read("app/src/main/java/me/bmax/apatch/util/PermissionUtils.kt");
+const pu = read("app/src/main/java/io/dshandroid/util/PermissionUtils.kt");
 const grouped2 = [...new Set([...pu.matchAll(/Manifest\.permission\.([A-Z_]+)/g)].map((m) => m[1]))];
 const allPerms = [...new Set([...direct, ...grouped2])];
 const notDeclared = allPerms.filter((p) => !manifest.includes("android.permission." + p));
@@ -369,7 +369,7 @@ console.log("\n── 提示词插件 ──");
     ok(strayC.length === 0, "CAP_CAVEAT 里没有已不存在的能力" + (strayC.length ? " → " + strayC.join(",") : ""));
   }
   // 插件内容改了就必须 +1，否则装过的机器上不会被覆盖（落盘按版本号判断）
-  const kt = read("app/src/main/java/me/bmax/apatch/dsh/DshHostPrompt.kt");
+  const kt = read("app/src/main/java/io/dshandroid/dsh/DshHostPrompt.kt");
   const rev = kt.match(/PLUGIN_REV = (\d+)/);
   ok(rev !== null, "DshHostPrompt 里有 PLUGIN_REV" + (rev ? ` = ${rev[1]}` : ""));
 }

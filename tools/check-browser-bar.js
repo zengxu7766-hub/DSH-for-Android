@@ -30,7 +30,7 @@
  */
 const read = (p) => require("./_paths.js").read(p);
 
-const BAR = read("app/src/main/java/me/bmax/apatch/ui/WebUiBrowserBar.kt");
+const BAR = read("app/src/main/java/io/dshandroid/ui/WebUiBrowserBar.kt");
 const STR_ZH = read("core-res/src/main/res/values-zh-rCN/dsh_strings.xml");
 const STR_EN = read("core-res/src/main/res/values/dsh_strings.xml");
 
@@ -379,7 +379,7 @@ function stripKotlinComments(src) {
 }
 console.log("\n── #6/H5 小窗尺寸变化与视口重排 ──");
 {
-  const MAIN = read("app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt");
+  const MAIN = read("app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt");
 
   // 取 addOnLayoutChangeListener 的回调体。
   //

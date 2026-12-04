@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- DSH-Folk 专属字符串（与 FolkPatch 原有 strings.xml 分开，便于维护与同步上游） -->
+    <!-- DSH 专属字符串（与 FolkPatch 原有 strings.xml 分开，便于维护与同步上游） -->
 
     <!-- 底栏 -->
     <string name="dsh_log_collect_failed">Collecting logs failed — please retry (see the app log for details)</string>
@@ -45,7 +45,7 @@
     <string name="dsh_webui_load_failed">Failed to load</string>
     <string name="dsh_webui_no_file_picker">No file picker app found on this device</string>
     <string name="dsh_webui_downloading">Downloading %1$s…</string>
-    <string name="dsh_webui_downloaded">Saved to Download/DSH-Folk/%1$s</string>
+    <string name="dsh_webui_downloaded">Saved to Download/DSH/%1$s</string>
     <string name="dsh_webui_download_failed">Download failed</string>
     <string name="dsh_webui_ball">Web UI controls</string>
     <string name="dsh_webui_back">Back</string>
@@ -210,7 +210,7 @@
     <string name="dsh_plugin_install_action">Install</string>
 
     <!-- 关于 / 致谢 -->
-    <string name="dsh_about_repo" translatable="false">https://github.com/DSH-Folk/DSH-Folk</string>
+    <string name="dsh_about_repo" translatable="false">https://github.com/zengxu7766-hub/DSH-for-Android</string>
     <string name="dsh_acknowledgements">Acknowledgements</string>
     <string name="dsh_qq_group">QQ group</string>
     <string name="dsh_qq_group_id" translatable="false">1109060326</string>
@@ -268,7 +268,7 @@
     <string name="dsh_perm_access_control_desc">It may drive this device’s state on your behalf.</string>
     <string name="dsh_perm_caps_count">%1$d capabilities</string>
 <string name="dsh_perm_section">Permission channel</string>
-    <string name="dsh_perm_summary">DSH-Folk does not patch the kernel. It detects and reuses what the device already has.</string>
+    <string name="dsh_perm_summary">DSH does not patch the kernel. It detects and reuses what the device already has.</string>
     <string name="dsh_perm_current">In effect: %1$s</string>
     <string name="dsh_perm_refresh">Re-detect</string>
     <string name="dsh_perm_root_detail">su found: %1$s · provider: %2$s</string>
@@ -365,7 +365,7 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_backup_dsh_stopped">DSH service is not running, so configuration backup cannot read or write.</string>
     <string name="dsh_backup_exporting">Exporting…</string>
     <string name="dsh_backup_importing">Importing…</string>
-    <string name="dsh_backup_open_dir_failed">Could not open the folder; it is at Download/DSH-Folk.</string>
+    <string name="dsh_backup_open_dir_failed">Could not open the folder; it is at Download/DSH.</string>
 
     <!-- 插件设置页 -->
     <string name="dsh_plugin_disable_update_check">Disable update check</string>
@@ -381,7 +381,7 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_autostart">Start on boot</string>
     <string name="dsh_autostart_summary">Launch the harness automatically after the device finishes booting (only when the runtime is already installed)</string>
     <string name="dsh_auto_start_service">Start the service when I open the app</string>
-    <string name="dsh_auto_start_service_summary">Bring the DSH service up as soon as DSH-Folk is opened, without tapping start (only when the runtime is installed and the service is not already running)</string>
+    <string name="dsh_auto_start_service_summary">Bring the DSH service up as soon as DSH is opened, without tapping start (only when the runtime is installed and the service is not already running)</string>
     <string name="dsh_auto_open_webui">Open the page once the service is ready</string>
     <string name="dsh_auto_open_webui_summary">Jump straight into the DSH page when the service finishes starting (only while the app is in the foreground)</string>
     <string name="dsh_autostart_mode_off">Off</string>
@@ -411,8 +411,8 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_autostart_a11y_state_on">Service enabled</string>
     <string name="dsh_autostart_a11y_state_off">Service not enabled yet — turn on “%1$s” in accessibility settings</string>
     <string name="dsh_autostart_a11y_restricted">Android may hide this switch for sideloaded apps. If it is greyed out, open the app info page, tap the ⋮ menu and choose “Allow restricted settings”.</string>
-    <string name="dsh_autostart_a11y_desc">Starts DSH-Folk after boot. This service reads nothing: it registers no screen content access and its event handler is empty — it exists only because the system re-binds accessibility services automatically.</string>
-    <string name="dsh_autostart_a11y_summary">Boot-time start for DSH-Folk (reads nothing)</string>
+    <string name="dsh_autostart_a11y_desc">Starts DSH after boot. This service reads nothing: it registers no screen content access and its event handler is empty — it exists only because the system re-binds accessibility services automatically.</string>
+    <string name="dsh_autostart_a11y_summary">Boot-time start for DSH (reads nothing)</string>
     <string name="dsh_autostart_not_installed">The runtime is not installed yet, so nothing will start on boot until you install it once.</string>
     <string name="dsh_perm_hint_root">Root granted — full capability</string>
     <string name="dsh_perm_hint_shizuku">Shell permission (uid 2000)</string>
@@ -577,8 +577,8 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_runtime_not_installed">Not installed yet — start the service on the home page to download it</string>
     <string name="dsh_runtime_reinstall">Reinstall</string>
     <string name="dsh_runtime_update_available">Update available: %1$s</string>
-    <string name="dsh_runtime_update_requires_app">The new runtime requires DSH-Folk %1$s or newer. Update the app first.</string>
-    <string name="dsh_runtime_min_app_required">This runtime requires DSH-Folk %1$s or newer. Please update the app first.</string>
+    <string name="dsh_runtime_update_requires_app">The new runtime requires DSH %1$s or newer. Update the app first.</string>
+    <string name="dsh_runtime_min_app_required">This runtime requires DSH %1$s or newer. Please update the app first.</string>
     <string name="dsh_runtime_min_app_go_update">Check for app update</string>
     <string name="dsh_runtime_update_go">Update runtime</string>
     <string name="dsh_runtime_reinstall_confirm_title">Reinstall the runtime?</string>
@@ -605,7 +605,7 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_runtime_backup_advice_continue">Continue</string>
     <string name="dsh_plugin_builtin_label">Built-in</string>
     <string name="dsh_host_plugin_name">Android native capability bridge prompt</string>
-    <string name="dsh_host_plugin_version">Built into DSH-Folk · cannot be uninstalled</string>
+    <string name="dsh_host_plugin_version">Built into DSH · cannot be uninstalled</string>
     <string name="dsh_host_plugin_description">Tells agents which Android host capabilities and dsh-fs / dsh-native commands are available. Disable it to stop injecting this information.</string>
     <string name="dsh_permission_log_title">Permission records</string>
     <string name="dsh_permission_log_empty">No permission calls have been recorded.</string>
@@ -674,13 +674,13 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_chguide_adb_runtime_body">The pairing script runs inside the container, so the runtime has to be installed first. Come back to this page to pair once it is.</string>
     <string name="dsh_chguide_adb_go_runtime">Install runtime</string>
     <string name="dsh_chguide_shizuku_ungranted_title">Shizuku has not authorized this app</string>
-    <string name="dsh_chguide_shizuku_ungranted_body">The Shizuku service is running, but DSH-Folk has not been granted access to it yet. The button below opens the Shizuku permission prompt.</string>
+    <string name="dsh_chguide_shizuku_ungranted_body">The Shizuku service is running, but DSH has not been granted access to it yet. The button below opens the Shizuku permission prompt.</string>
     <string name="dsh_chguide_shizuku_request">Request permission</string>
     <string name="dsh_chguide_shizuku_absent_title">Shizuku was not found</string>
     <string name="dsh_chguide_shizuku_absent_body">Install Shizuku (or use its Sui mode) and keep it running in the background first. Then come back to this page and tap Re-detect.</string>
     <string name="dsh_chguide_shizuku_retry">Re-detect</string>
     <string name="dsh_chguide_root_unverified_title">root found, but not verified</string>
-    <string name="dsh_chguide_root_unverified_body">This device has su, but DSH-Folk has never obtained uid 0. The button below runs su for real, so your root manager will show its prompt.</string>
+    <string name="dsh_chguide_root_unverified_body">This device has su, but DSH has never obtained uid 0. The button below runs su for real, so your root manager will show its prompt.</string>
     <string name="dsh_chguide_root_verify">Verify now</string>
     <string name="dsh_chguide_root_absent_title">No root found</string>
     <string name="dsh_chguide_root_absent_body">This device has no usable su, so this channel cannot grant privilege right now. DSH still runs fine inside its container -- only system paths and some plugin features are limited.</string>
@@ -742,12 +742,12 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
 
     <!-- 免 root 文件访问（DocumentsProvider） -->
     <string name="dsh_docs_access_title">Let other apps access the data directory</string>
-    <string name="dsh_docs_access_summary">Browse DSH-Folk\'s private data directory (rootfs, sessions, config) from file managers. Use Direct Grant below if your ROM drops picker permissions.</string>
+    <string name="dsh_docs_access_summary">Browse DSH\'s private data directory (rootfs, sessions, config) from file managers. Use Direct Grant below if your ROM drops picker permissions.</string>
     <string name="dsh_docs_open_action">Open with the system picker</string>
     <string name="dsh_docs_grant_action">Defective-ROM compatibility: grant directly…</string>
-    <string name="dsh_docs_open_failed">Could not open the file picker. Open your system Files app and choose the DSH-Folk root in the sidebar.</string>
+    <string name="dsh_docs_open_failed">Could not open the file picker. Open your system Files app and choose the DSH root in the sidebar.</string>
     <string name="dsh_docs_grant_title">Defective-ROM compatibility: grant the data directory</string>
-    <string name="dsh_docs_grant_message">Some ROM file pickers drop persisted URI grants. Here DSH-Folk can directly grant your chosen file manager read/write access to its private data directory.</string>
+    <string name="dsh_docs_grant_message">Some ROM file pickers drop persisted URI grants. Here DSH can directly grant your chosen file manager read/write access to its private data directory.</string>
     <string name="dsh_docs_grant_confirm">Grant</string>
     <string name="dsh_docs_grant_revoke">Revoke all</string>
     <string name="dsh_docs_grant_done">Granted. Add or open the folder again in the file manager - it should no longer report no persistable permission.</string>
@@ -758,13 +758,13 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_docs_grant_empty">No matching app</string>
     <string name="dsh_pip_button">Picture-in-picture</string>
     <string name="dsh_pip_guide_title">Turn on picture-in-picture</string>
-    <string name="dsh_pip_guide_text_supported">The system has picture-in-picture switched off for this app. Open System settings -> Apps -> DSH-Folk -> Picture-in-picture (on some ROMs it lives under Special app access), turn it on and tap the button again.</string>
+    <string name="dsh_pip_guide_text_supported">The system has picture-in-picture switched off for this app. Open System settings -> Apps -> DSH -> Picture-in-picture (on some ROMs it lives under Special app access), turn it on and tap the button again.</string>
     <string name="dsh_pip_guide_text_unsupported">Picture-in-picture is not available right now: either this device\'s system does not offer it, or another app is using it. Try the button again later.</string>
     <string name="dsh_pip_guide_settings">Open settings</string>
-    <string name="dsh_troubleshoot_intro">Privilege-bridge troubleshooting (generated by DSH-Folk in the current language): find the word from the error below and read that paragraph; each one ends with what to open and in what order.</string>
+    <string name="dsh_troubleshoot_intro">Privilege-bridge troubleshooting (generated by DSH in the current language): find the word from the error below and read that paragraph; each one ends with what to open and in what order.</string>
     <string name="dsh_troubleshoot_no_channel">[no channel] The error says no_channel: none of the three privileged channels (root / Shizuku / wireless ADB) is ready. Open Settings -> Privileged channel, pick one and follow the prompts there. Virtual displays, /native/elevate and shell all need it.</string>
-    <string name="dsh_troubleshoot_root">[%1$s] Root access is not verified yet: allow DSH-Folk in Magisk / KernelSU, then go back to Settings -> Privileged channel and tap Recheck. Some ROMs also require disabling hidden-app features such as a randomized package name.</string>
-    <string name="dsh_troubleshoot_shizuku">[%1$s] Shizuku is not authorized: start Shizuku first (directly with root, otherwise via wireless debugging), authorize DSH-Folk inside Shizuku, then recheck in this app. Shizuku gets killed by the system, so it has to be started again after a reboot.</string>
+    <string name="dsh_troubleshoot_root">[%1$s] Root access is not verified yet: allow DSH in Magisk / KernelSU, then go back to Settings -> Privileged channel and tap Recheck. Some ROMs also require disabling hidden-app features such as a randomized package name.</string>
+    <string name="dsh_troubleshoot_shizuku">[%1$s] Shizuku is not authorized: start Shizuku first (directly with root, otherwise via wireless debugging), authorize DSH inside Shizuku, then recheck in this app. Shizuku gets killed by the system, so it has to be started again after a reboot.</string>
     <string name="dsh_troubleshoot_adb">[%1$s] Wireless debugging is not paired: Settings -> Developer options -> Wireless debugging, use \'Pair device with pairing code\' first, with both sides on the same network. The pairing code expires after two minutes - regenerate it and retry. This channel needs Android 11 or newer.</string>
     <string name="dsh_troubleshoot_cap">[unknown endpoint / 403] The error says unknown_endpoint or access denied: the matching native capability is off, or the restriction mode stopped the call. Open Settings -> Features -> Native capabilities and switch that entry on (each one states what it needs).</string>
     <string name="dsh_troubleshoot_perm">[permission denied] The error says permission denied / SecurityException: the runtime permission that capability needs was not granted. Open Settings -> Features -> Native capabilities, tap the capability and grant it as prompted. If it was denied with \'don\'t ask again\', only the system app settings can change it.</string>
@@ -995,7 +995,7 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_native_err_notify_failed">Could not post the notification: %1$s</string>
     <string name="dsh_native_err_vibrate_failed">Vibration failed: %1$s</string>
     <string name="dsh_native_err_clipboard_write">Could not write the clipboard: %1$s</string>
-    <string name="dsh_native_err_clipboard_background">Reading the clipboard needs the app in the foreground — ask the user to switch back to DSH-Folk</string>
+    <string name="dsh_native_err_clipboard_background">Reading the clipboard needs the app in the foreground — ask the user to switch back to DSH</string>
     <string name="dsh_native_err_scheme">Only http/https is supported</string>
     <string name="dsh_native_err_bad_number">Not a dialable phone number</string>
     <string name="dsh_native_err_bad_torch_state">state must be on or off</string>
@@ -1064,7 +1064,7 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_display_float_terminate_ok">Terminate</string>
     <string name="dsh_native_err_bad_url">The url could not be parsed</string>
     <string name="dsh_native_err_start_failed">Could not start the activity: %1$s</string>
-    <string name="dsh_native_err_activity_background">Opening a UI needs the app in the foreground — ask the user to switch back to DSH-Folk</string>
+    <string name="dsh_native_err_activity_background">Opening a UI needs the app in the foreground — ask the user to switch back to DSH</string>
     <string name="dsh_native_err_bad_media_type">type must be image, video or audio</string>
     <string name="dsh_native_err_media_type_denied">Permission to read %1$s is not granted</string>
     <string name="dsh_native_err_media_query">Media query failed: %1$s</string>
@@ -1143,26 +1143,26 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_native_cap_shell_desc">Runs commands through your configured privilege channel (root, Shizuku, or wireless ADB). Read allows diagnostics only; Read/Write permits modifying device state.</string>
     <string name="dsh_native_perm_label_a11y">Accessibility service</string>
     <string name="dsh_native_cap_a11y">Accessibility (read and act)</string>
-    <string name="dsh_native_cap_a11y_desc">Read the text and controls on the current screen, or tap, swipe, type and go home for the user. Read only looks; you must enable the DSH-Folk accessibility service in system settings first.</string>
+    <string name="dsh_native_cap_a11y_desc">Read the text and controls on the current screen, or tap, swipe, type and go home for the user. Read only looks; you must enable the DSH accessibility service in system settings first.</string>
     <string name="dsh_native_need_a11y_perm">Accessibility service is off — tap to open system settings</string>
     <string name="dsh_native_cap_display">Virtual screen (screenshot and control)</string>
     <string name="dsh_native_cap_display_desc">Capture screen or virtual display frames and inject touch, swipe, keys, or app launches without Accessibility. Requires root, Shizuku, or wireless ADB.</string>
     <string name="dsh_native_err_a11y_bad_args">Missing or malformed arguments</string>
-    <string name="dsh_a11y_service_label">DSH-Folk accessibility</string>
+    <string name="dsh_a11y_service_label">DSH accessibility</string>
     <string name="dsh_a11y_service_summary">Let the AI read the current screen and act on it</string>
     <string name="dsh_a11y_service_desc">Allows the AI to read on-screen text and perform taps, swipes, and text input. Independent from the Autostart accessibility toggle.</string>
     <string name="dsh_a11y_own_title">Keep accessibility out of this app</string>
-    <string name="dsh_a11y_own_summary">Whether DSH-Folk\u2019s own screens count as readable, for screen readers and for the AI\u2019s a11y tools. Best effort \u2014 not a guarantee.</string>
+    <string name="dsh_a11y_own_summary">Whether DSH\u2019s own screens count as readable, for screen readers and for the AI\u2019s a11y tools. Best effort \u2014 not a guarantee.</string>
     <string name="dsh_a11y_own_off">Do not filter</string>
-    <string name="dsh_a11y_own_off_desc">The AI\u2019s tree/click/text can read and operate DSH-Folk\u2019s own screens \u2014 that is how it drives this app\u2019s chat box.</string>
+    <string name="dsh_a11y_own_off_desc">The AI\u2019s tree/click/text can read and operate DSH\u2019s own screens \u2014 that is how it drives this app\u2019s chat box.</string>
     <string name="dsh_a11y_own_agent">Only this app\u2019s AI (default)</string>
-    <string name="dsh_a11y_own_agent_desc">The AI\u2019s a11y tools skip DSH-Folk\u2019s own windows and address other apps. Other accessibility services are not affected.</string>
+    <string name="dsh_a11y_own_agent_desc">The AI\u2019s a11y tools skip DSH\u2019s own windows and address other apps. Other accessibility services are not affected.</string>
     <string name="dsh_a11y_own_all">Every accessibility service</string>
     <string name="dsh_a11y_own_all_desc">Also hide this app\u2019s own views from every accessibility service (TalkBack included).</string>
     <!-- 10.8 的彩蛋：那天第一次打开应用时弹一次（判据在 BirthdayEgg，见 tools/check-changelog.js）。
          不进更新说明 —— 提前写出来就不叫彩蛋了。 -->
     <string name="dsh_birthday_title">Today is the developer\u2019s birthday</string>
-    <string name="dsh_birthday_text">October 8 \u2014 the developer of DSH-Folk has a birthday today. Thanks for installing this app, and for every bug you have found in it.</string>
+    <string name="dsh_birthday_text">October 8 \u2014 the developer of DSH has a birthday today. Thanks for installing this app, and for every bug you have found in it.</string>
     <string name="dsh_birthday_ok">Happy birthday</string>
     <string name="dsh_a11y_own_note">Best effort, not a guarantee: pixel screenshots, shell/uiautomator and a WebView\u2019s virtual tree can still reach this app.</string>
     <string name="dsh_native_cap_shell_need_channel">No permission channel is selected — tap to open the channel settings</string>
@@ -1275,7 +1275,7 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_native_err_notification_access">Notification Access is not granted or the listener is not connected</string>
     <string name="dsh_native_err_sms_send_denied">Permission to send SMS is not granted</string>
     <string name="dsh_native_err_sms_send">Could not send SMS: %1$s</string>
-    <string name="dsh_native_err_elevate_foreground">Permission requests can only be shown while DSH-Folk is in the foreground</string>
+    <string name="dsh_native_err_elevate_foreground">Permission requests can only be shown while DSH is in the foreground</string>
     <string name="dsh_native_err_bad_cap">Unknown native capability</string>
     <string name="dsh_native_err_bad_access">Unsupported access level for this capability</string>
     <string name="dsh_native_err_elevate_busy">Another permission request is already awaiting the user</string>
@@ -1384,7 +1384,7 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_log_token_captured">WebUI authentication token captured (%1$d chars)</string>
     <string name="dsh_log_token_timeout">No WebUI authentication token after %1$ds — this startup was aborted (a token-less address is never handed out)</string>
     <string name="dsh_err_token_timeout">Startup failed: no WebUI authentication token within %1$d s. dsh prints the tokenised address only after the plugin tree finishes loading, so a missing line usually means the plugin tree is stuck or failed to load — check the startup log above, tap Restart once, and if it keeps happening use Settings → Function → Rebuild plugin dependencies.</string>
-    <string name="dsh_err_port_taken_by_other">Startup failed: port %1$d is already taken by another process (typically a leftover dsh process, or another DSH-Folk build installed side by side). Pick a different port, or stop the process holding it first.</string>
+    <string name="dsh_err_port_taken_by_other">Startup failed: port %1$d is already taken by another process (typically a leftover dsh process, or another DSH build installed side by side). Pick a different port, or stop the process holding it first.</string>
     <string name="dsh_log_switched_to_proot">Switched back to proot — please start the service again</string>
     <string name="dsh_log_plugin_stage_failure">The failure happened while loading the plugin tree, unrelated to the container runtime; keeping proroot</string>
     <string name="dsh_log_proroot_failed">proroot failed to start (%1$s), automatically switched back to proot</string>
@@ -1393,7 +1393,7 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_log_arch_mismatch_redownload">The installed runtime does not match this device, downloading the correct one…</string>
     <string name="dsh_log_node_machine">node in the rootfs is e_machine=%1$d, this device needs %2$d</string>
     <string name="dsh_log_retry_with_proot">Retrying with proot…</string>
-    <string name="dsh_log_port_busy">Port %1$d is already in use (typically a leftover process, or another DSH-Folk build installed side by side); waiting for you to choose (change port / pick one / use it anyway)</string>
+    <string name="dsh_log_port_busy">Port %1$d is already in use (typically a leftover process, or another DSH build installed side by side); waiting for you to choose (change port / pick one / use it anyway)</string>
     <string name="dsh_log_bridge_up">Bridge started: dsh-fs (root /sdcard) and dsh-native are available inside the container</string>
     <string name="dsh_log_bridge_failed">Bridge failed to start: %1$s</string>
     <string name="dsh_log_speedtest_start">Measuring download sources…</string>
@@ -1441,7 +1441,7 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_log_dup_entry_retry">Plugin entry conflict repaired; retrying start</string>
     <string name="dsh_log_dsh_missing_in_container">Could not find dsh inside the container; please reinstall the runtime in Settings</string>
     <!-- ── 容器内插件操作的日志（DshPluginRepo） ────────────────
-         都带 [DSH-Folk] 前缀，与 pnpm/dsh 自己的输出区分开。 -->
+         都带 [DSH] 前缀，与 pnpm/dsh 自己的输出区分开。 -->
     <string name="dsh_plug_log_no_pkg_toggle">The package name is empty, cannot toggle</string>
     <string name="dsh_plug_log_no_pkg_install">The package name is empty, cannot install</string>
     <string name="dsh_plug_log_no_pkg_remove">The package name is empty, cannot uninstall</string>
@@ -1561,7 +1561,7 @@ Downloads and replaces container system files while preserving sessions, plugins
     <string name="dsh_bk_appdata_none">This archive has no app data</string>
     <string name="dsh_bk_audit_merged">Native capability log merged (%1$d lines)</string>
     <string name="dsh_bk_step_appdata">Backing up your sessions, then applying app data…</string>
-    <string name="dsh_bk_appdata_takes_effect">Restored app settings take effect after restarting DSH-Folk.</string>
+    <string name="dsh_bk_appdata_takes_effect">Restored app settings take effect after restarting DSH.</string>
     <string name="dsh_bk_appdata_skipped_rollback">App data was not restored because the configuration import was rolled back.</string>
     <string name="dsh_bk_conflict_title">Found %1$d conflicting items</string>
     <string name="dsh_bk_conflict_note">A conflict means this device already has an item with the same name but different content. You only see this question when there is at least one.</string>
@@ -1615,7 +1615,7 @@ Downloads and replaces container system files while preserving sessions, plugins
     <string name="dsh_native_off_hint_kept">The bridge is off: %1$d capabilities still have a level other than off. Those levels are kept and take effect again the moment you turn the bridge back on.</string>
     <string name="dsh_backup_plugin_timeout">Timed out while checking the plugin. The plugin or DSH is not answering - make sure DSH is running, then check again.</string>
     <string name="dsh_bk_step_theme_export">Packaging the appearance (background, font, music, sound)…</string>
-    <string name="dsh_bk_theme_name">DSH-Folk backup appearance</string>
+    <string name="dsh_bk_theme_name">DSH backup appearance</string>
     <string name="dsh_bk_theme_desc">Appearance exported together with the software-data backup (background, font, music, sound)</string>
     <string name="dsh_bk_export_theme_title">Include app appearance</string>
     <string name="dsh_bk_export_theme_measuring">Measuring appearance size…</string>

@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# DSH-Folk chroot 启动器 —— 这是**模板**，App 在起容器前把下面这些 @占位符@ 替换掉，
+# DSH chroot 启动器 —— 这是**模板**，App 在起容器前把下面这些 @占位符@ 替换掉，
 # 再写进 filesDir/chroot/launch.sh 执行。
 #
 # 为什么是文件而不是在 Kotlin 里一行行 append：
@@ -96,10 +96,10 @@ umask 000
 # 其实是前缀整个丢了。这一层让这种情况变成一条明确的错误，而不是一堆费解的
 # mount 失败。
 case "$MNT" in
-  ""|"''") echo "[DSH-Folk] MNT 为空（占位符未替换），拒绝执行"; exit 89 ;;
+  ""|"''") echo "[DSH] MNT 为空（占位符未替换），拒绝执行"; exit 89 ;;
 esac
 case "$RFS" in
-  ""|"''") echo "[DSH-Folk] RFS 为空（占位符未替换），拒绝执行"; exit 89 ;;
+  ""|"''") echo "[DSH] RFS 为空（占位符未替换），拒绝执行"; exit 89 ;;
 esac
 
 mkdir -p "$MNT" || exit 90
@@ -155,6 +155,6 @@ BOOTLOG="${0%.sh}.boot.log"
 chroot "$MNT" /usr/bin/env -i @ENV@ "$@" 2>&1 | tee -a "$BOOTLOG"
 RC=${PIPESTATUS[0]:-$?}
 if [ "$RC" != 0 ]; then
-  echo "[DSH-Folk] 容器命令退出码 $RC" | tee -a "$BOOTLOG"
+  echo "[DSH] 容器命令退出码 $RC" | tee -a "$BOOTLOG"
 fi
 exit $RC

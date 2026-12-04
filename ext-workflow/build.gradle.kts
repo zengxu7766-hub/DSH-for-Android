@@ -25,7 +25,7 @@ val androidCompileSdkVersion: Int by rootProject.extra
 val androidMinSdkVersion: Int by rootProject.extra
 
 android {
-    namespace = "me.bmax.apatch.workflow"
+    namespace = "io.dshandroid.workflow"
     compileSdk = androidCompileSdkVersion
 
     defaultConfig {

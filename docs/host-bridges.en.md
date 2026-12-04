@@ -262,7 +262,7 @@ into "the package is empty".
 **"Keep accessibility away from this app" (`hideOwn` other than `off`)**: once the user sets that switch to `agent` (the
 default) or `all`, **this app's own windows** (including our own overlay) leave the candidate set and the search list — so `tree`
 may answer `no_window` (the note says it is a policy, not a lock screen, when only our own windows are readable),
-`--target`/`--class` aimed at DSH-Folk's own UI always answers `not_found` (our window ids never show up in `searchedWindows`),
+`--target`/`--class` aimed at DSH's own UI always answers `not_found` (our window ids never show up in `searchedWindows`),
 and a global input focus sitting in one of our windows counts as "no input focus". This is a **policy**, not a bug: do not
 retry and do not route around it; if the task really is to drive this app's own UI, ask the user to set that level back to
 "do not filter". The `all` level additionally hides this app at the view level (TalkBack cannot read it either), but that is

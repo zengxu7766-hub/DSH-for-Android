@@ -19,7 +19,7 @@
 
 const fs = require("fs");
 const { read, exists, findable } = require("./_paths.js");
-const PATH = "app/src/main/java/me/bmax/apatch/util/LogEvent.kt";
+const PATH = "app/src/main/java/io/dshandroid/util/LogEvent.kt";
 
 let failed = 0;
 let total = 0;
@@ -193,10 +193,10 @@ ok(!/system\/dropbox \/sys\/fs\/pstore[\s\S]{0,80}head -1/.test(code),
 console.log("── 诊断来源：dsh 的日志都要能进归档 ──");
 // 起服务时会清空 dsh 的日志，所以必须轮转留一份 —— 否则「重启之后再采集」只有本次运行的内容
 // 日志职责已迁到 DshLogging.kt（Checkpoint 1 拆解）；DshRuntime 只留同名转发。
-const runtime = (read("app/src/main/java/me/bmax/apatch/dsh/DshLogging.kt") + "\n" +
-  read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt") + "\n" +
-  read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeScripts.kt"));
-const env = read("app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt");
+const runtime = (read("app/src/main/java/io/dshandroid/dsh/DshLogging.kt") + "\n" +
+  read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt") + "\n" +
+  read("app/src/main/java/io/dshandroid/dsh/DshRuntimeScripts.kt"));
+const env = read("app/src/main/java/io/dshandroid/dsh/DshEnv.kt");
 ok(/fun serverLogPrev\(ctx: Context\): File = File\(ctx\.filesDir, "logs\/dsh-web\.prev\.log"\)/.test(env),
   "DshEnv 提供「上一次运行」的日志路径");
 // 下沉后 Context 走 DshKernelState（`K.appContext`），断言两种写法都认。
@@ -210,7 +210,7 @@ ok(!/dsh-prev\.log/.test(code) && !/tailPrevLog\(2000\)/.test(code),
   "归档不再单独放 dsh-prev.log（按行数 tail(2000) 那条旧路已撤）");
 // DshLogWindow 已下沉到 :core-kernel：exists 按设计不跨模块回退，用 findable。
 ok(findable("dsh/DshLogWindow.kt") &&
-  /me\.bmax\.apatch\.dsh\.DshRuntime\.windowedLog\(window\.minutes\)/.test(code),
+  /io\.dshandroid\.dsh\.DshRuntime\.windowedLog\(window\.minutes\)/.test(code),
   "归档的 dsh.log 改走新的窗口裁切（DshLogWindow 存在，并且被 LogEvent 的 windowedLog 调用）");
 ok(/fun appLogFiles\(\)[\s\S]{0,300}?DshEnv\.logFiles\((?:K\.)?appContext\)/.test(runtime) &&
   /windowedLog\(minutes: Int\): DshLogWindow\.Result = DshLogWindow\.read\(appLogFiles\(\), minutes\)/.test(runtime),
@@ -290,7 +290,7 @@ ok(/redactInPlace\(auditLogFile, notes\)/.test(code),
 }
 
 // 前端页面报错也要有一份落进 dsh 日志：logcat 只覆盖最近几分钟，还要看采集时机
-const webui = read("app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt");
+const webui = read("app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt");
 ok(/onConsoleMessage[\s\S]{0,2000}?DshRuntime\.appendLog\(\"\[page\] \" \+ line\)/.test(webui),
   "WebView 的页面报错落进 dsh 日志（不只是 logcat）");
 
@@ -298,7 +298,7 @@ ok(/onConsoleMessage[\s\S]{0,2000}?DshRuntime\.appendLog\(\"\[page\] \" \+ line\
 // "含能力调用记录"只在文件头里写着 —— 那是给读报告的人看的，不是给做决定的人看的。
 console.log("── 发送前的披露 ──");
 {
-  const ui = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/GeneralSettings.kt");
+  const ui = read("app/src/main/java/io/dshandroid/ui/screen/settings/GeneralSettings.kt");
   ok(/stringResource\((?:Core)?R\.string\.dsh_log_window_includes\)/.test(ui),
     "发送日志对话框引用披露文案（说了却没人看到 = 没说）");
   for (const loc of ["app/src/main/res/values/strings_dsh_placeholder", "app/src/main/res/values/dsh_strings.xml", "app/src/main/res/values-zh-rCN/dsh_strings.xml"]) {
@@ -332,7 +332,7 @@ ok(
 // （真机报告里 15 个 0 字节文件、basic.txt 里一个字都没解释）。
 {
   const log = code;
-  ok(/if \(!me\.bmax\.apatch\.dsh\.PermissionManager\.elevationEnabled\(context\)\)/.test(log),
+  ok(/if \(!io\.dshandroid\.dsh\.PermissionManager\.elevationEnabled\(context\)\)/.test(log),
     "退化采集的说明挂在「特权未启用」这个条件上（无条件写就成了误报）");
   const at = log.indexOf("elevationEnabled(context)");
   const seg = at < 0 ? "" : log.slice(at, at + 700);
@@ -348,7 +348,7 @@ ok(
 // 都是这次设计里不能退掉的形状。
 console.log("── 日志时间窗口裁切（DshLogWindow） ──");
 {
-  const lw = read("app/src/main/java/me/bmax/apatch/dsh/DshLogWindow.kt");
+  const lw = read("app/src/main/java/io/dshandroid/dsh/DshLogWindow.kt");
   const lwCode = lw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
 
   // ① 闭区间：Kotlin 的 `..` 两端都含（写 until/`< since` 就是开区间，边界那一行会漏掉）
@@ -383,7 +383,7 @@ console.log("── 日志时间窗口裁切（DshLogWindow） ──");
 // basic.txt 里，但那份要解压、翻文件；横幅只要厂商 + 型号 + Android 版本这三样。
 console.log("── 启动日志里的设备信息 ──");
 {
-  const runtime = (read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt") + "\n" + read("app/src/main/java/me/bmax/apatch/dsh/DshRuntimeScripts.kt"));
+  const runtime = (read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt") + "\n" + read("app/src/main/java/io/dshandroid/dsh/DshRuntimeScripts.kt"));
   const zh = read("app/src/main/res/values-zh-rCN/dsh_strings.xml");
   ok(/name="dsh_log_device"/.test(zh), "dsh_log_device 有中文文案");
   // DshRuntime 下沉到 :core-kernel 后 R 改名为 CoreR（资源在 :core-res）。

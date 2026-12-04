@@ -13,15 +13,15 @@ function code(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
 }
 
-const fa = read("app/src/main/java/me/bmax/apatch/dsh/DshFileAccess.kt");
-const cr = read("app/src/main/java/me/bmax/apatch/dsh/ContainerRuntime.kt");
-const env = read("app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt");
-const faScreen = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FileAccessScreen.kt");
-const fnScreen = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettingsScreen.kt");
-const fn = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt");
-const updDialog = read("app/src/main/java/me/bmax/apatch/ui/component/UpdateDialog.kt");
-const appUpdater = read("app/src/main/java/me/bmax/apatch/util/AppUpdater.kt");
-const dshSource = read("app/src/main/java/me/bmax/apatch/dsh/DshSource.kt");
+const fa = read("app/src/main/java/io/dshandroid/dsh/DshFileAccess.kt");
+const cr = read("app/src/main/java/io/dshandroid/dsh/ContainerRuntime.kt");
+const env = read("app/src/main/java/io/dshandroid/dsh/DshEnv.kt");
+const faScreen = read("app/src/main/java/io/dshandroid/ui/screen/settings/FileAccessScreen.kt");
+const fnScreen = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettingsScreen.kt");
+const fn = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt");
+const updDialog = read("app/src/main/java/io/dshandroid/ui/component/UpdateDialog.kt");
+const appUpdater = read("app/src/main/java/io/dshandroid/util/AppUpdater.kt");
+const dshSource = read("app/src/main/java/io/dshandroid/dsh/DshSource.kt");
 
 console.log("\u2500 #3 文件访问黑白名单：默认相册黑名单 + 挂载层生效");
 ok(/val DEFAULT_DENY[^\n]*"DCIM"[\s\S]{0,60}"Pictures"[\s\S]{0,60}"Movies"[\s\S]{0,80}"Android\/media"/.test(fa),
@@ -119,13 +119,13 @@ ok(/DshFileAccess\.resetStorageLinkProbe\(\)/.test(faScreen) &&
 ok(/dsh_ws_mount_source/.test(faScreen) && /dsh_ws_mount_destination/.test(faScreen),
   "映射显示拆成「源/目标」两行，路径不再在窄屏中间被折行截断");
 
-const hostPrompt = read("app/src/main/java/me/bmax/apatch/dsh/DshHostPrompt.kt");
+const hostPrompt = read("app/src/main/java/io/dshandroid/dsh/DshHostPrompt.kt");
 const hostMjs = read("app/src/main/assets/dsh-folk-host.mjs");
 // 内容哈希：原来是「只钉 PLUGIN_REV 这个数字」，等于什么都没保证 —— 改了 .mjs 却忘了抬版本时
 // 它照样绿，而老设备的 ensureInstalled 认为「版本没变」，落盘的还是旧插件。现在钉内容：
 // 改了 .mjs 就必须抬 PLUGIN_REV 并同步这里的哈希（重算：sha256sum app/src/main/assets/dsh-folk-host.mjs）。
 const mjsSha = require("crypto").createHash("sha256").update(hostMjs, "utf8").digest("hex");
-const MJS_SHA = "b4527d5a82018825fefff004544c9cfb55113b3c0112e2489911c48c4e57b0d2";
+const MJS_SHA = "1d0210540dbb32bb9355d87aeadb238745d41e5f2129e342ca1898992e4b4497";
 console.log("\u2500 #3d 宿主提示词：把工作区挂载与硬链接限制注入 AI（不落在大块 UI 里）");
 ok(/workspaceStorageMounted/.test(hostPrompt) && /workspaceStorageMappings/.test(hostPrompt) &&
   /storageHardlinkSupported/.test(hostPrompt),
@@ -250,9 +250,9 @@ function fsScopeBranchBody(src, header) {
 // 系统文件管理器与 MT 管理器，可多选、可搜索。下面钉的是这条通道的骨架 —— 尤其候选名单的
 // 判据（不能退回硬编码厂商包名）和 Android 11+ 的包可见性声明（少了它名单恒为空）。
 {
-  const fn = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt");
-  const reg = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/SettingsRegistry.kt");
-  const docs = read("app/src/main/java/me/bmax/apatch/util/DshDocsAccess.kt");
+  const fn = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt");
+  const reg = read("app/src/main/java/io/dshandroid/ui/screen/settings/SettingsRegistry.kt");
+  const docs = read("app/src/main/java/io/dshandroid/util/DshDocsAccess.kt");
   const manifest = read("app/src/main/AndroidManifest.xml");
   const zhS = read("app/src/main/res/values-zh-rCN/dsh_strings.xml");
   const enS = read("app/src/main/res/values/dsh_strings.xml");
@@ -348,10 +348,10 @@ function fsScopeBranchBody(src, header) {
 // 判据落在**代码**上（剥注释），因为 KDoc 里会写「不要用 BuildConfig.APPLICATION_ID」。
 {
   const PROVIDERS = [
-    ["app/src/main/java/me/bmax/apatch/ui/screen/DshHomeShared.kt", "fileprovider"],
-    ["app/src/main/java/me/bmax/apatch/ui/screen/settings/GeneralSettings.kt", "fileprovider"],
-    ["app/src/main/java/me/bmax/apatch/util/DshDocsAccess.kt", "documents"],
-    ["app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt", "documents"],
+    ["app/src/main/java/io/dshandroid/ui/screen/DshHomeShared.kt", "fileprovider"],
+    ["app/src/main/java/io/dshandroid/ui/screen/settings/GeneralSettings.kt", "fileprovider"],
+    ["app/src/main/java/io/dshandroid/util/DshDocsAccess.kt", "documents"],
+    ["app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt", "documents"],
   ];
   let authorityBad = 0;
   for (const [rel, suffix] of PROVIDERS) {
@@ -409,10 +409,10 @@ console.log("\u2500 #3f 挂载映射：系统文件选择器 + tree URI 换算")
 // ── 任务 4：深度清理（长按进、搜索直达、删除纪律、清单不含禁区） ──
 console.log("\u2500 #4 深度清理：长按入口 + 搜索 + 删除纪律");
 {
-  const reg = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/SettingsRegistry.kt");
-  const search = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/SettingsSearchScreen.kt");
-  const dc = read("app/src/main/java/me/bmax/apatch/dsh/DshDeepClean.kt");
-  const dcScreen = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/DshDeepCleanScreen.kt");
+  const reg = read("app/src/main/java/io/dshandroid/ui/screen/settings/SettingsRegistry.kt");
+  const search = read("app/src/main/java/io/dshandroid/ui/screen/settings/SettingsSearchScreen.kt");
+  const dc = read("app/src/main/java/io/dshandroid/dsh/DshDeepClean.kt");
+  const dcScreen = read("app/src/main/java/io/dshandroid/ui/screen/settings/DshDeepCleanScreen.kt");
   const dcCode = code(dc);
 
   // ① 入口 = 清理卡的**单击**，回调接到深度清理页

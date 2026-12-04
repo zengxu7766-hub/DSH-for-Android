@@ -56,7 +56,7 @@ ok(/mimeType="\*\/\*"/.test(viewFilter) && /scheme="content"/.test(viewFilter), 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2) MainActivity：分享入口交给用途选择弹窗，恢复备份/导入主题分流回宿主
 // ─────────────────────────────────────────────────────────────────────────────
-const main = code(read("app/src/main/java/me/bmax/apatch/ui/MainActivity.kt"));
+const main = code(read("app/src/main/java/io/dshandroid/ui/MainActivity.kt"));
 ok(/DshFileHandoffDialog\(/.test(main), "分享入口渲染用途选择弹窗 DshFileHandoffDialog");
 ok(/onTheme\s*=/.test(main) && /ThemeManager\.readThemeMetadata/.test(main), "导入主题分流 → ThemeManager.readThemeMetadata");
 ok(/onBackup\s*=/.test(main) && /DshConfigBackup\.stage/.test(main) && /RestoreWizardScreenDestination/.test(main), "恢复备份分流 → 暂存后进恢复向导");
@@ -82,7 +82,7 @@ ok(/if \(phase != DshPhase\.RUNNING\) \{[\s\S]{0,200}webUiAutoOpened\.value = fa
 // 3) 弹窗行为：三选项 + 复制成功 toast + 提示词进剪贴板 + Web UI 只在用户点击时才开
 // ─────────────────────────────────────────────────────────────────────────────
 console.log("3) 用途选择弹窗行为");
-const dlg = code(read("app/src/main/java/me/bmax/apatch/ui/component/DshFileHandoffDialog.kt"));
+const dlg = code(read("app/src/main/java/io/dshandroid/ui/component/DshFileHandoffDialog.kt"));
 ok(/Dialog\(onDismissRequest/.test(dlg), "是弹窗（Dialog），不是整页");
 ok(/dsh_share_use_dsh/.test(dlg) && /dsh_share_use_backup/.test(dlg) && /dsh_share_use_theme/.test(dlg), "三个用途选项都在");
 ok(/DshFileHandoff\.copyInto/.test(dlg), "选工作区后复制文件进工作区");
@@ -98,7 +98,7 @@ ok(/requestedStart/.test(dlg) && /DshPhase\.ERROR/.test(dlg), "ERROR 态不反�
 // 4) DshFileHandoff 源码里关键判据在场
 // ─────────────────────────────────────────────────────────────────────────────
 console.log("4) DshFileHandoff 关键判据");
-const ho = code(read("app/src/main/java/me/bmax/apatch/dsh/DshFileHandoff.kt"));
+const ho = code(read("app/src/main/java/io/dshandroid/dsh/DshFileHandoff.kt"));
 ok(/storages\/workspace\.json/.test(ho), "读 $DSH_HOME/storages/workspace.json");
 ok(/"tables"[\s\S]*?"workspaces"/.test(ho), "解析 tables.workspaces");
 ok(/"global"[\s\S]*?"workspaceIds"/.test(ho), "用 global.workspaceIds 排序");

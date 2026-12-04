@@ -13,7 +13,7 @@ const path = require('path');
 
 const errors = [];
 const root = path.resolve(__dirname, '..');
-const rt = read("app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt");
+const rt = read("app/src/main/java/io/dshandroid/dsh/DshRuntime.kt");
 
 function must(cond, msg) { if (!cond) errors.push(msg); }
 

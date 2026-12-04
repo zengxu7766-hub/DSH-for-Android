@@ -1,4 +1,4 @@
-name: Build DSH-Folk prerelease
+name: Build DSH prerelease
 
 # 测试版通道。
 #
@@ -9,7 +9,7 @@ name: Build DSH-Folk prerelease
 # App 端的「接受测试版更新」开关就是在读它。
 #
 # 为什么用 release 变体而不是 debug：
-#  - debug 变体的包名是 top.funcun.folkpatch.debug（与正式版共存的独立应用），
+#  - debug 变体的包名是 io.dshandroid.app.debug（与正式版共存的独立应用），
 #    装上它根本不是「升级」，而是多一个图标；
 #  - debug 签名与正式版不同，即使包名一样也无法覆盖安装。
 # 测试版必须能原地替换正式版，所以它走 release 变体 + 同一个 keystore，
@@ -299,7 +299,7 @@ jobs:
               echo "::error::beta APK for ${abi} not produced"
               continue
             fi
-            OUT="DSH-Folk-${NAME}-${abi}.apk"
+            OUT="DSH-${NAME}-${abi}.apk"
             mv "$APK" "$OUT"
             sha256sum "$OUT" > "$OUT.sha256"
             echo "  $OUT  $(stat -c %s "$OUT") bytes"
@@ -313,7 +313,7 @@ jobs:
       - name: Verify signer
         run: |
           checked=0
-          for apk in DSH-Folk-*.apk; do
+          for apk in DSH-*.apk; do
             [ -f "$apk" ] || continue
             keytool -printcert -jarfile "$apk" > signer.txt
             grep -E "Owner" signer.txt || true
@@ -402,16 +402,16 @@ jobs:
           #    否则会套成双层反引号
           sed -E 's/(^|[^`[:alnum:]_])(@[A-Za-z][A-Za-z0-9_-]*)/\1`\2`/g' notes.raw.md > notes.md
           gh release create "$TAG" \
-            --title "DSH-Folk ${{ steps.v.outputs.name }}" \
+            --title "DSH ${{ steps.v.outputs.name }}" \
             --notes-file notes.md \
             --prerelease \
             --latest=false \
-            DSH-Folk-*.apk DSH-Folk-*.apk.sha256
+            DSH-*.apk DSH-*.apk.sha256
 
       - uses: actions/upload-artifact@v7
         with:
           name: dsh-folk-${{ inputs.channel }}-${{ github.sha }}
           path: |
-            DSH-Folk-*.apk
-            DSH-Folk-*.apk.sha256
+            DSH-*.apk
+            DSH-*.apk.sha256
           retention-days: 30

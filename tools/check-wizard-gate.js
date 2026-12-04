@@ -3,7 +3,7 @@
 // 「两步共用一套判据」这种错，只有把状态跑一遍才抓得住。
 const fs = require('fs');
 const { read, exists } = require("./_paths.js");
-const src = read("app/src/main/java/me/bmax/apatch/dsh/DshImportWizard.kt");
+const src = read("app/src/main/java/io/dshandroid/dsh/DshImportWizard.kt");
 const bodyOf = (fn) => {
   const m = src.match(new RegExp('fun ' + fn + '\\([\\s\\S]*?\\n    \\}'));
   if (!m) throw new Error('抽不出 ' + fn);

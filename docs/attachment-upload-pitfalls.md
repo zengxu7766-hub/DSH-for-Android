@@ -1,6 +1,6 @@
 # 附件上传：Android / proroot 下的落盘踩坑
 
-这份文档记录 **dsh 网页端「上传文件」在 DSH-Folk 容器里失败** 这次排查的全过程：
+这份文档记录 **dsh 网页端「上传文件」在 DSH 容器里失败** 这次排查的全过程：
 现象、怎么拿到证据、根因在哪一行源码、以及为什么「有的文件能传、有的不能」。
 它写给以后维护运行时/桥接层的人 —— 这类问题的报错信息**会被上游吞成一句通用文案**，
 不掌握取证方法就只能猜。
@@ -26,7 +26,7 @@
 1. **页面侧钩子**：上游 `@deepseek-ai/dsh-client-file-upload` 支持启动前钩子
    `window.__DSH_FILE_UPLOAD__ = { fetch }`。装上它就能在失败当下把
    `status` / 文件体积 / 响应体前 300 字打进 console，再由 App 的 `onConsoleMessage`
-   落进运行日志（前缀 `[DSH-Folk upload]`）。
+   落进运行日志（前缀 `[DSH upload]`）。
 2. **容器内存储体检**：启动后跑三条命令并把结果写日志（前缀 `[attach]`）——
    `df`、`ls -ld $DSH_HOME/attachments`、以及一次小文件写入。
 3. **直接探系统调用**（最关键）：在容器里用 `node` 复现
@@ -125,7 +125,7 @@ try{fs.linkSync(a,d+"/p2");console.log("LINK_OK symlink="+fs.lstatSync(d+"/p2").
 3. 目录 `fsync` 在部分内核/文件系统上会失败 —— 但它只是崩溃安全优化，不该阻断业务。
 4. 上游把错误压成通用文案时，**先装钩子把响应体拿出来**，再谈修复；不要凭报错名字猜。
 5. 幂等补丁要**逐处计数校验**；「片段没匹配上就跳过」比「匹配到半截强行写」安全得多。
-6. 线上日志里 `[attach]` / `[DSH-Folk upload]` 这两类前缀是这次排查的主要抓手，保留它们。
+6. 线上日志里 `[attach]` / `[DSH upload]` 这两类前缀是这次排查的主要抓手，保留它们。
 ## 8. 同类问题：会话文件（Agent Teams spawn 失败）
 
 同一套「link 发布」在**会话持久化**上也有：`dsh-session-persistence-jsonl` 的 `publishCurrentExclusive`

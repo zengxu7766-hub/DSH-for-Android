@@ -16,25 +16,25 @@ const ROOT = path.resolve(__dirname, "..");
 
 /** 要检查的「声明文件 → 调用文件」对。 */
 const PAIRS = [
-  ["AppearanceSettingsContent", "app/src/main/java/me/bmax/apatch/ui/screen/settings/AppearanceSettings.kt",
-    "app/src/main/java/me/bmax/apatch/ui/screen/settings/AppearanceSettingsScreen.kt"],
-  ["BackupSettingsContent", "app/src/main/java/me/bmax/apatch/ui/screen/settings/BackupSettings.kt",
-    "app/src/main/java/me/bmax/apatch/ui/screen/settings/BackupSettingsScreen.kt"],
-  ["BehaviorSettingsContent", "app/src/main/java/me/bmax/apatch/ui/screen/settings/BehaviorSettings.kt",
-    "app/src/main/java/me/bmax/apatch/ui/screen/settings/BehaviorSettingsScreen.kt"],
-  ["FunctionSettingsContent", "app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt",
-    "app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettingsScreen.kt"],
-  ["GeneralSettingsContent", "app/src/main/java/me/bmax/apatch/ui/screen/settings/GeneralSettings.kt",
-    "app/src/main/java/me/bmax/apatch/ui/screen/settings/GeneralSettingsScreen.kt"],
-  ["ModuleSettingsContent", "app/src/main/java/me/bmax/apatch/ui/screen/settings/ModuleSettings.kt",
-    "app/src/main/java/me/bmax/apatch/ui/screen/settings/ModuleSettingsScreen.kt"],
-  ["MultimediaSettingsContent", "app/src/main/java/me/bmax/apatch/ui/screen/settings/MultimediaSettings.kt",
-    "app/src/main/java/me/bmax/apatch/ui/screen/settings/MultimediaSettingsScreen.kt"],
-  ["SecuritySettingsContent", "app/src/main/java/me/bmax/apatch/ui/screen/settings/SecuritySettings.kt",
+  ["AppearanceSettingsContent", "app/src/main/java/io/dshandroid/ui/screen/settings/AppearanceSettings.kt",
+    "app/src/main/java/io/dshandroid/ui/screen/settings/AppearanceSettingsScreen.kt"],
+  ["BackupSettingsContent", "app/src/main/java/io/dshandroid/ui/screen/settings/BackupSettings.kt",
+    "app/src/main/java/io/dshandroid/ui/screen/settings/BackupSettingsScreen.kt"],
+  ["BehaviorSettingsContent", "app/src/main/java/io/dshandroid/ui/screen/settings/BehaviorSettings.kt",
+    "app/src/main/java/io/dshandroid/ui/screen/settings/BehaviorSettingsScreen.kt"],
+  ["FunctionSettingsContent", "app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt",
+    "app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettingsScreen.kt"],
+  ["GeneralSettingsContent", "app/src/main/java/io/dshandroid/ui/screen/settings/GeneralSettings.kt",
+    "app/src/main/java/io/dshandroid/ui/screen/settings/GeneralSettingsScreen.kt"],
+  ["ModuleSettingsContent", "app/src/main/java/io/dshandroid/ui/screen/settings/ModuleSettings.kt",
+    "app/src/main/java/io/dshandroid/ui/screen/settings/ModuleSettingsScreen.kt"],
+  ["MultimediaSettingsContent", "app/src/main/java/io/dshandroid/ui/screen/settings/MultimediaSettings.kt",
+    "app/src/main/java/io/dshandroid/ui/screen/settings/MultimediaSettingsScreen.kt"],
+  ["SecuritySettingsContent", "app/src/main/java/io/dshandroid/ui/screen/settings/SecuritySettings.kt",
     // 调用点不在 SecuritySettingsScreen.kt：设置页统一到一个 DshSettingsScreen 之后，安全那一组
     // 是**功能页在 permissionOnly 下**渲染的。配对表原本还指着旧的调用文件，而门禁对
     // 「文件不存在」是静默跳过 —— 于是这条配对早就名存实亡（下面把它改成失败，就是为了这个）。
-    "app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettingsScreen.kt"],
+    "app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettingsScreen.kt"],
 ];
 
 let fail = 0;

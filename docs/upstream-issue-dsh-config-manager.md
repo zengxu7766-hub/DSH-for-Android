@@ -9,8 +9,8 @@
 
 ## 中文摘要（背景与影响）
 
-DSH-Folk 通过 `$DSH_HOME/cordis.patch.yml`（home 层 patch）挂一个本地 cordis 插件
-`dsh-folk-host`，用来往 system prompt 注入「你跑在安卓 DSH-Folk 里、有哪些宿主能力」这一段。
+DSH 通过 `$DSH_HOME/cordis.patch.yml`（home 层 patch）挂一个本地 cordis 插件
+`dsh-folk-host`，用来往 system prompt 注入「你跑在安卓 DSH 里、有哪些宿主能力」这一段。
 
 用户执行过一次 config-manager 的 **import** 之后，这段提示词**整段消失**（连安卓原生能力桥
 一起没了）。定位结果：import 把 patch 文件重写成了扁平条目表，抹掉了外层 `- insert:`。
@@ -99,7 +99,7 @@ dsh-web-app 那 27 条裸行全部只带 `id` + `config`/`disabled`，用来**�
 - 表现为「某个插件突然不工作了」，用户几乎不可能自己定位到 patch 文件形状上；
 - 且**不会自愈** —— 文件已经被重写坏，后续每次启动都照样跳过。
 
-本次的具体受害者是 DSH-Folk 的 `dsh-folk-host`：它一失效，容器里 agent 的**整段宿主环境
+本次的具体受害者是 DSH 的 `dsh-folk-host`：它一失效，容器里 agent 的**整段宿主环境
 提示词**（Android 原生能力桥、共享存储说明等）全部消失。
 
 ### 更严重的一面：config-manager 自己的「激活行」也是裸行
@@ -146,7 +146,7 @@ await patchFile.applyPatchChanges(PROFILE_PATCH_FILE, [
 
 ## 我看到的现象（英文正文里会再写一遍）
 
-- 环境：DSH-Folk（Android / proot）内的 `@deepseek-ai/dsh@0.1.7-rc.2`
+- 环境：DSH（Android / proot）内的 `@deepseek-ai/dsh@0.1.7-rc.2`
 - 现象：import 之后 `dsh-folk-host` 插件失效，宿主提示词整段消失
 - 证据：`$DSH_HOME/cordis.patch.yml` 被重写成扁平表，`insert` 外层丢失
 
@@ -166,7 +166,7 @@ gives those two shapes **different semantics**, so plugins added via `insert` st
 
 - DSH core: `@deepseek-ai/dsh@0.1.7-rc.2` (bug also present with `0.2.0-rc.2`)
 - `dsh-config-manager@0.1.68` (`@logictan/dsh-config-manager@0.1.76` has the same code)
-- Host: DSH-Folk on Android (proot container)
+- Host: DSH on Android (proot container)
 
 ## Steps to reproduce
 

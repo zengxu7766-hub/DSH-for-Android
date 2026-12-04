@@ -11,7 +11,7 @@ const read = (p) => require("./_paths.js").read(p);
 const ok = (c, m) => { if (!c) { console.error('  ✗ ' + m); failures++; } };
 let failures = 0;
 
-const runtime = read('app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt');
+const runtime = read('app/src/main/java/io/dshandroid/dsh/DshRuntime.kt');
 
 ok(/private fun patchSessionPersistence\(\)/.test(runtime), '有 patchSessionPersistence()');
 ok(/^        patchSessionPersistence\(\)$/m.test(runtime), 'startServer 里真的调用（只定义不调用=永不生效）');
@@ -36,7 +36,7 @@ ok(/danglingRemoved/.test(runtime) && /locks=/.test(runtime),
 ok(/private fun patchAgentTeamDiag\(\)/.test(runtime) &&
   /if \(diagnosticMode\(\)\) \{\s*\n\s*patchAgentTeamDiag\(\)/m.test(runtime),
   '有 Agent Teams 诊断补丁，且在诊断模式下调用（它要往容器里打代码，不该每次启动都跑）');
-ok(/\[DSH-Folk team\] spawn failed/.test(runtime), '失败时把 AggregateError 的成员完整打进日志');
+ok(/\[DSH team\] spawn failed/.test(runtime), '失败时把 AggregateError 的成员完整打进日志');
 // 新建会话走的是 materializePosix（不是 migration），必须单独覆盖
 ok(/^\s*out = out\.replace\("\\t\\t\\tawait link\(tmp, finalPath\);", "\\t\\t\\tawait rename\(tmp, finalPath\);"\)$/m.test(runtime),
   '新建会话的发布（materializePosix）真的做了 link→rename 替换（行首锚定，注释掉就会红）');

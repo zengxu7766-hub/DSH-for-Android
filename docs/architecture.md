@@ -5,7 +5,7 @@
 ## 运行链路
 
 ```text
-DSH-Folk (Android app)                      ← 按 ABI 拆包：arm64-v8a / x86_64
+DSH (Android app)                      ← 按 ABI 拆包：arm64-v8a / x86_64
   └─ proot / proroot                        ← 打包在 APK 里的可执行 .so
        └─ Ubuntu 24.04 rootfs               ← 首次启动按架构下载
             ├─ python3                       ← 无线 ADB 配对用，已预装

@@ -26,12 +26,12 @@ const { read, exists } = require("./_paths.js");
 const vm = require("vm");
 
 // Userscripts.kt 已迁入 :ext-userscripts（Checkpoint 2）；_paths 的 MOVED 表负责解析。
-const SRC_US = "app/src/main/java/me/bmax/apatch/dsh/Userscripts.kt";
-const SRC_WEBUI = "app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt";
-const SRC_ENV = "app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt";
-const SRC_MODULE = "app/src/main/java/me/bmax/apatch/ui/screen/settings/ModuleSettings.kt";
-const SRC_MODULE_SCREEN = "app/src/main/java/me/bmax/apatch/ui/screen/settings/ModuleSettingsScreen.kt";
-const SRC_SCREEN = "app/src/main/java/me/bmax/apatch/ui/screen/settings/UserscriptsScreen.kt";
+const SRC_US = "app/src/main/java/io/dshandroid/dsh/Userscripts.kt";
+const SRC_WEBUI = "app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt";
+const SRC_ENV = "app/src/main/java/io/dshandroid/dsh/DshEnv.kt";
+const SRC_MODULE = "app/src/main/java/io/dshandroid/ui/screen/settings/ModuleSettings.kt";
+const SRC_MODULE_SCREEN = "app/src/main/java/io/dshandroid/ui/screen/settings/ModuleSettingsScreen.kt";
+const SRC_SCREEN = "app/src/main/java/io/dshandroid/ui/screen/settings/UserscriptsScreen.kt";
 
 let n = 0;
 let bad = 0;
@@ -115,7 +115,7 @@ const webui = read(SRC_WEBUI);
 const env = read(SRC_ENV);
 const moduleSrc = read(SRC_MODULE);
 const fnScreen = fs.readFileSync(
-  "app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettingsScreen.kt",
+  "app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettingsScreen.kt",
   "utf8",
 );
 const moduleScreen = read(SRC_MODULE_SCREEN);
@@ -1144,7 +1144,7 @@ console.log("\n── @require ──");
 // ── Kotlin 侧：抓取与缓存 ────────────────────────────────────────────────
 console.log("\n── @require：抓取与缓存 ──");
 {
-  const reqSrc = read("ext-userscripts/src/main/java/me/bmax/apatch/dsh/userscripts/UserscriptRequire.kt");
+  const reqSrc = read("ext-userscripts/src/main/java/io/dshandroid/dsh/userscripts/UserscriptRequire.kt");
   const reqCode = reqSrc.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
   ok(/fun fetchAll\(/.test(reqCode), "@require 有批量抓取入口");
   ok(/fun cachedFile\(/.test(reqCode), "有按 URL 反查缓存的入口（注入时用）");
@@ -1313,7 +1313,7 @@ console.log("\n── GM_setClipboard / GM_openInTab ──");
 
 {
   // 宿主侧：来源校验 + scheme 限制
-  const actCode = read("app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt")
+  const actCode = read("app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt")
     .replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
   const clipAt = actCode.indexOf("fun setClipboard(");
   const clipBody = clipAt >= 0 ? actCode.slice(clipAt, actCode.indexOf("fun openTab(", clipAt)) : "";
@@ -1331,7 +1331,7 @@ console.log("\n── GM_setClipboard / GM_openInTab ──");
   // 这正是 check-market.js 上踩过的同一个坑（那里吃掉了 URL 字面量里的 ?q=）。
   // 所以：**含 `//` 的字符串字面量必须在未剥注释的原文上判**。
   //
-  const actRaw = read("app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt");
+  const actRaw = read("app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt");
   const tabAtRaw = actRaw.indexOf("fun openTab(");
   const tabBodyRaw = tabAtRaw >= 0 ? actRaw.slice(tabAtRaw, actRaw.indexOf("fun closeLast(", tabAtRaw)) : "";
   ok(tabBodyRaw.length > 0, "找得到 openTab 的原文（未剥注释）");
@@ -1498,7 +1498,7 @@ console.log("\n── 新式 GM.* 命名空间 ──");
     ].join("\n"),
   });
   run(h.js, h.ctx);
-  eq(h.ctx.__r.handler, "DSH-Folk", "GM.info.scriptHandler 有值");
+  eq(h.ctx.__r.handler, "DSH", "GM.info.scriptHandler 有值");
   eq(h.ctx.__r.name, "Demo title", "GM.info.script.name = 脚本标题");
   eq(h.ctx.__r.version, "1.0", "GM.info.script.version = 脚本版本");
   eq(h.ctx.__r.dshVersion, "9.9.9-test", "GM.info.version = 宿主版本（本实现版本）");
@@ -1600,7 +1600,7 @@ ok(/File\(dir\(ctx\), "\$id\.user\.js"\)\.delete\(\)/.test(us) && /setEnabled\(c
 }
 
 // ── 注入管道：内置（WebScripts.kt 的注册表）与导入的脚本走同一条路 ──
-const webScripts = read("app/src/main/java/me/bmax/apatch/dsh/WebScripts.kt");
+const webScripts = read("app/src/main/java/io/dshandroid/dsh/WebScripts.kt");
 
 // 集合名可以是 scripts 或 inlinable —— v3.5.0 R1 加了「超过 2MB 的脚本不内联」的过滤，
 // 注入用的是过滤后的集合。核心判据是 **forEach + 单条注入**（一段一个脚本），
@@ -1711,7 +1711,7 @@ ok(/internal fun idOf\(title: String, text: String\): String/.test(us) &&
 // 2026-10 起入口在**插件首页**（底栏「插件」那一页）的第二组：用户脚本与 DSH 插件是同一件事
 // 的两半（都往容器/页面里塞东西），分成两处入口等于要用户先记住"它在哪一页"。
 const pluginHome = fs.readFileSync(
-  "app/src/main/java/me/bmax/apatch/ui/screen/DshPluginScreen.kt",
+  "app/src/main/java/io/dshandroid/ui/screen/DshPluginScreen.kt",
   "utf8",
 );
 ok(!/UserscriptsScreenDestination/.test(fnScreen),
@@ -1741,7 +1741,7 @@ ok(/GROUP_EXTENSIONS -> ExtensionsPane\(/.test(pluginHome) &&
 // 占位页不该给「点了没反应」的控件：扩展页没有可搜的东西，放大镜就不该在（与那颗
 // 「按了没反应的隐藏内置」是同一种毛病）。判据落在 SearchAppBar 的新参数上。
 {
-  const searchBar = read("app/src/main/java/me/bmax/apatch/ui/component/SearchBar.kt");
+  const searchBar = read("app/src/main/java/io/dshandroid/ui/component/SearchBar.kt");
   ok(/searchEnabled: Boolean = true/.test(searchBar) && /if \(searchEnabled\) \{/.test(searchBar),
     "SearchAppBar 支持「这一页没有可搜的东西」：不画放大镜");
   // 扩展页从「暂不可用」占位升级为真实管理页之后，它**也有可搜的东西了**（名称/id/说明/能力），
@@ -1762,7 +1762,7 @@ ok(/if \(group == GROUP_SCRIPTS\) \{\s*\n\s*IconButton\(onClick = \{\s*\n\s*val 
 ok(/getBoolean\(KEY_USERSCRIPTS_HIDE_BUILTINS, true\)/.test(env),
   "「隐藏内置」的默认值是 true（默认隐藏，想用的人按那只眼睛放出来）");
 // 用户：「插件页（插件组）：缺少链接安装按钮，把插件商店的从GitHub链接安装移除」。
-const store = read("app/src/main/java/me/bmax/apatch/ui/screen/DshPluginStoreScreen.kt");
+const store = read("app/src/main/java/io/dshandroid/ui/screen/DshPluginStoreScreen.kt");
 ok(/labelRes = (?:Core)?R\.string\.dsh_plugin_install_link/.test(pluginHome) &&
   /showLinkInstall = true/.test(pluginHome) &&
   /DshPluginRepo\.normalizeInstallSpec\(linkInput\)/.test(pluginHome),
@@ -1777,7 +1777,7 @@ ok(!/showLinkInstall/.test(store) && !/normalizeInstallSpec/.test(store) &&
 //   商店与本地 .tgz 一起收进 ＋。
 // 于是「＋ 环绕菜单」现在有三处宿主（用户脚本页、插件首页脚本组、插件首页插件组），实现只有一份
 // （ui/component/AddMenuFab.kt）。三份各写一遍的话，落点、动效与读屏名很快就会各长各的。
-const addMenu = read("app/src/main/java/me/bmax/apatch/ui/component/AddMenuFab.kt");
+const addMenu = read("app/src/main/java/io/dshandroid/ui/component/AddMenuFab.kt");
 ok(/internal fun AddMenuFab\(entries: List<AddMenuEntry>\)/.test(addMenu) &&
   /internal class AddMenuEntry\(/.test(addMenu) &&
   /Icons\.Filled\.Add/.test(addMenu) && /Icons\.Filled\.Close/.test(addMenu) &&
@@ -1808,7 +1808,7 @@ ok(addWrap.length > 0 && /AddMenuFab\(/.test(addWrap) &&
 ok(/UserscriptAddFab\(/.test(pluginHome) && /AddMenuFab\(/.test(pluginHome) &&
   /onOpenMarket = \{ navigator\.navigate\(ScriptMarketScreenDestination\(initialQuery = ""\)\)( \{ launchSingleTop = true \})? \}/.test(pluginHome),
   "插件首页两组都用同一个 ＋（脚本组三颗、插件组两颗）");
-const marketScreen = read("app/src/main/java/me/bmax/apatch/ui/screen/ScriptMarketScreen.kt");
+const marketScreen = read("app/src/main/java/io/dshandroid/ui/screen/ScriptMarketScreen.kt");
 ok(/@Destination<RootGraph>/.test(marketScreen) && /ScriptMarket\./.test(marketScreen) &&
   !/revealMarket/.test(screen) && !/scrollState\.animateScrollTo\(/.test(screen) &&
   !/marketQuery/.test(screen),
@@ -1822,12 +1822,12 @@ ok(/filter = scriptFilter/.test(pluginHome) && /val shown = if \(filter\.isBlank
   "一个搜索栏管两组：脚本那组用它过滤「我装的」");
 // 悬浮球里那个入口按用户要求撤掉了 —— 连同它专用的 AppNavigation 一跳。留着反向断言：
 // 同一个功能两处表达的旧形态不能再回来（入口只该是插件首页那一组 + 设置搜索）。
-const webuiAct = read("app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt");
-const mainAct = read("app/src/main/java/me/bmax/apatch/ui/MainActivity.kt");
+const webuiAct = read("app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt");
+const mainAct = read("app/src/main/java/io/dshandroid/ui/MainActivity.kt");
 ok(!/onOpenScripts/.test(webuiAct) && !/Icons\.Outlined\.Extension/.test(webuiAct),
   "WebUI 悬浮球里的用户脚本入口已删（要去那一页走插件首页或设置搜索）");
 ok(!/AppNavigation/.test(webuiAct) && !/AppNavigation/.test(mainAct) &&
-  !exists("app/src/main/java/me/bmax/apatch/ui/AppNavigation.kt"),
+  !exists("app/src/main/java/io/dshandroid/ui/AppNavigation.kt"),
   "连带撤掉 AppNavigation 那一跳：它只为悬浮球而写，没有第二个调用方");
 // 用户报「用户脚本的卡片没对齐插件页」：脚本页那一列是带 verticalScroll 的 Column（每行自己加
 // padding），插件页是 LazyColumn（contentPadding 左右 16dp + spacedBy 12dp）。所以几何要一对：
@@ -1853,12 +1853,12 @@ const builtinEnd = builtinAt > 0 ? screen.indexOf("\n@Composable", builtinAt + 1
 const builtinRow = builtinAt > 0 && builtinEnd > builtinAt ? screen.slice(builtinAt, builtinEnd) : "";
 ok(builtinRow.length > 0 && /(?:Core)?R\.string\.dsh_plugin_builtin_label/.test(builtinRow) &&
   /(?:Core)?R\.string\.dsh_host_plugin_version/.test(builtinRow) && !/autoTag/.test(screen),
-  "不可卸载的内置脚本用插件页那套「内置」标签 + 「DSH-Folk 内置 · 不可卸载」措辞");
+  "不可卸载的内置脚本用插件页那套「内置」标签 + 「DSH 内置 · 不可卸载」措辞");
 // 用户报「脚本页缺少更新和移除按钮」+ 要一个脚本详情页。三件事的实质：
 // 更新必须知道来源（Script 原来没有来源字段，id 含正文 hash，重新 install 会留下两份），
 // 所以来源存 prefs、更新拉新→装新→删旧→搬开关；没有来源的（文件导入/旧版本装的）不假造原地更新。
-const userscripts = read("app/src/main/java/me/bmax/apatch/dsh/Userscripts.kt");
-const detail = read("app/src/main/java/me/bmax/apatch/ui/screen/ScriptDetailScreen.kt");
+const userscripts = read("app/src/main/java/io/dshandroid/dsh/Userscripts.kt");
+const detail = read("app/src/main/java/io/dshandroid/ui/screen/ScriptDetailScreen.kt");
 ok(/val source: String\? = null/.test(userscripts) &&
   /fun sourceOf\(/.test(userscripts) &&
   /fun update\(ctx: Context, id: String\): UpdateOutcome/.test(userscripts) &&
@@ -1900,7 +1900,7 @@ ok(/var pendingDelete by remember \{ mutableStateOf<String\?>\(null\) \}/.test(s
     // 总开关连逻辑一起删掉之后：只剩「脚本页逐条开关接引擎」这一件事要钉。
   {
     // 走 _paths（文件已迁 :ext-userscripts）。
-    const lib = read("app/src/main/java/me/bmax/apatch/dsh/Userscripts.kt");
+    const lib = read("app/src/main/java/io/dshandroid/dsh/Userscripts.kt");
     ok(/Userscripts\.setEnabled\(context, s\.id, want\)/.test(screen) &&
       !/masterEnabled/.test(lib) && !/KEY_USERSCRIPTS_ON/.test(lib),
       "逐条开关（脚本页）接引擎；总开关逻辑已从引擎删除");
@@ -1916,9 +1916,9 @@ ok(/Userscripts\.prepare\(context, it\)/.test(screen) &&
   !/Userscripts\.install\(/.test(screen),
   "本地文件与链接都先 prepare（查同名/比版本/算差异）再弹确认框，页面里不再直接 install");
 {
-  const usLib = read("app/src/main/java/me/bmax/apatch/dsh/Userscripts.kt");
-  const pendingHost = read("app/src/main/java/me/bmax/apatch/ui/component/UserscriptInstall.kt");
-  const marketCode = read("app/src/main/java/me/bmax/apatch/ui/screen/ScriptMarketScreen.kt");
+  const usLib = read("app/src/main/java/io/dshandroid/dsh/Userscripts.kt");
+  const pendingHost = read("app/src/main/java/io/dshandroid/ui/component/UserscriptInstall.kt");
+  const marketCode = read("app/src/main/java/io/dshandroid/ui/screen/ScriptMarketScreen.kt");
   ok(/fun findByTitle\(/.test(usLib) && /fun prepare\(/.test(usLib) && /fun prepareFromUrl\(/.test(usLib) &&
     /fun commit\(/.test(usLib) && /fun diffLines\(/.test(usLib),
     "引擎侧有 findByTitle / prepare / prepareFromUrl / commit / diffLines 五件事");
@@ -2053,9 +2053,9 @@ ok(!/dsh_userscripts_paste/.test(screen) && !/dsh_userscripts_pick/.test(screen)
     "开关存在且默认开（getBoolean 的默认值是 true）");
   ok(/onUserLeaveHint\(\)[\s\S]{0,300}DshEnv\.webuiPipAuto\(this\)/.test(activity),
     "12 以下那条自动路径也读这个开关，关掉后静默不动");
-  const funcSettings = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettings.kt");
-  const funcScreen = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/FunctionSettingsScreen.kt");
-  const registry = read("app/src/main/java/me/bmax/apatch/ui/screen/settings/SettingsRegistry.kt");
+  const funcSettings = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettings.kt");
+  const funcScreen = read("app/src/main/java/io/dshandroid/ui/screen/settings/FunctionSettingsScreen.kt");
+  const registry = read("app/src/main/java/io/dshandroid/ui/screen/settings/SettingsRegistry.kt");
   ok(/(?:Core)?R\.string\.dsh_webui_pip_auto\b/.test(funcSettings) && /checked = webuiPipAuto/.test(funcSettings) &&
     /putBoolean\(DshEnv\.KEY_WEBUI_PIP_AUTO, on\)/.test(funcScreen) &&
     /SettingEntry\("function_webui_pip_auto"/.test(registry),
@@ -2203,7 +2203,7 @@ function extractPlaceholders(src) {
   ok(/"GM_registerMenuCommand"/.test(us), "GM_CAPABILITIES 里有 GM_registerMenuCommand");
   ok(
     /if \(!granted\) return ""/.test(
-      read("ext-userscripts/src/main/java/me/bmax/apatch/dsh/userscripts/WebScriptsMenu.kt"),
+      read("ext-userscripts/src/main/java/io/dshandroid/dsh/userscripts/WebScriptsMenu.kt"),
     ),
     "WebScriptsMenu.code 在未授权时返回空串（不是桩代码：桩会让特性探测误判为可用）",
   );
@@ -2231,7 +2231,7 @@ function extractPlaceholders(src) {
 // 门禁没覆盖它，所以「报告说做了」和「代码里有」之间没有任何东西兜着。
 // 现在钉住三件事：字段存在、解析真的读、优先级正确。
 {
-  const U = read("ext-userscripts/src/main/java/me/bmax/apatch/dsh/userscripts/Userscripts.kt");
+  const U = read("ext-userscripts/src/main/java/io/dshandroid/dsh/userscripts/Userscripts.kt");
   ok(/val updateUrl: String/.test(U) && /val downloadUrl: String/.test(U),
     "Meta 有 updateUrl / downloadUrl 字段");
   // 解析必须真的从 out 读，而不是留两个永远为空的字段。

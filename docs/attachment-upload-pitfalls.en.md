@@ -1,6 +1,6 @@
 # Attachment Upload: Durable-Publish Pitfalls on Android / proroot
 
-This document records how **file upload inside dsh's web UI failed in the DSH-Folk container**:
+This document records how **file upload inside dsh's web UI failed in the DSH container**:
 the symptoms, how the evidence was obtained, which upstream line is responsible, and why
 “some files upload while others do not”. It is written for whoever maintains the runtime/bridge
 layer next — errors like this are **swallowed into one generic message upstream**, and without a
@@ -28,7 +28,7 @@ generic string. You must collect evidence yourself:
 1. **Page-side hook**: `@deepseek-ai/dsh-client-file-upload` honours the pre-boot hook
    `window.__DSH_FILE_UPLOAD__ = { fetch }`. Installing it lets the failure report `status`, blob size and
    the first 300 characters of the response body through `console`, which the app's `onConsoleMessage`
-   then writes to the run log under `[DSH-Folk upload]`.
+   then writes to the run log under `[DSH upload]`.
 2. **Container storage check**: on startup run `df`, `ls -ld $DSH_HOME/attachments` and a small write test,
    logging the result under `[attach]`.
 3. **Probe the syscalls directly** (decisive): inside the container use `node` to replay
@@ -129,7 +129,7 @@ try{fs.linkSync(a,d+"/p2");console.log("LINK_OK symlink="+fs.lstatSync(d+"/p2").
 3. Directory `fsync` may fail on some kernels/filesystems — it is only a crash-safety optimisation and must not abort the operation.
 4. When upstream compresses errors into one generic message, **install a hook to capture the response body first**; do not guess from the error name.
 5. Idempotent patches need **per-anchor count checks**; skipping on a mismatch is far safer than writing a half-applied patch.
-6. Keep the `[attach]` and `[DSH-Folk upload]` log prefixes — they were the main handle for this investigation.
+6. Keep the `[attach]` and `[DSH upload]` log prefixes — they were the main handle for this investigation.
 ## 8. Same class of bug: session files (Agent Teams spawn failure)
 
 The same link-based publishing exists for **session persistence**: `publishCurrentExclusive` in

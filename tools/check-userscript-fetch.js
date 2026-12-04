@@ -44,9 +44,9 @@ function code(s) {
   return s.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
-const GUARD = read("app/src/main/java/me/bmax/apatch/dsh/UserscriptUrlGuard.kt");
-const HTTP = read("app/src/main/java/me/bmax/apatch/dsh/UserscriptHttp.kt");
-const ACT = read("app/src/main/java/me/bmax/apatch/ui/DshWebUiActivity.kt");
+const GUARD = read("app/src/main/java/io/dshandroid/dsh/UserscriptUrlGuard.kt");
+const HTTP = read("app/src/main/java/io/dshandroid/dsh/UserscriptHttp.kt");
+const ACT = read("app/src/main/java/io/dshandroid/ui/DshWebUiActivity.kt");
 const GUARD_CODE = code(GUARD);
 const HTTP_CODE = code(HTTP);
 const ACT_CODE = code(ACT);
@@ -232,7 +232,7 @@ ok(/removeJavascriptInterface\(FETCH_BRIDGE\)/.test(ACT_CODE),
 
 console.log("\n\u2500\u2500 能力门控：GM_xmlhttpRequest 在清单里 \u2500\u2500");
 {
-  const US = read("ext-userscripts/src/main/java/me/bmax/apatch/dsh/userscripts/Userscripts.kt");
+  const US = read("ext-userscripts/src/main/java/io/dshandroid/dsh/userscripts/Userscripts.kt");
   const US_CODE = code(US);
   ok(/"GM_xmlhttpRequest"/.test(US_CODE), "GM_CAPABILITIES 里有 GM_xmlhttpRequest");
   ok(/function GM_xmlhttpRequest\(details\)/.test(US), "注入体里有 GM_xmlhttpRequest 实现");

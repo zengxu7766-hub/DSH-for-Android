@@ -26,25 +26,25 @@
 const fs = require("fs");
 const { read, exists } = require("./_paths.js");
 
-const SRC_BACKUP = "app/src/main/java/me/bmax/apatch/dsh/DshConfigBackup.kt";
-const SRC_SCREEN = "app/src/main/java/me/bmax/apatch/ui/screen/settings/BackupSettingsScreen.kt";
-const SRC_CONTENT = "app/src/main/java/me/bmax/apatch/ui/screen/settings/BackupSettings.kt";
-const SRC_CONFIG = "app/src/main/java/me/bmax/apatch/ui/theme/BackupConfig.kt";
+const SRC_BACKUP = "app/src/main/java/io/dshandroid/dsh/DshConfigBackup.kt";
+const SRC_SCREEN = "app/src/main/java/io/dshandroid/ui/screen/settings/BackupSettingsScreen.kt";
+const SRC_CONTENT = "app/src/main/java/io/dshandroid/ui/screen/settings/BackupSettings.kt";
+const SRC_CONFIG = "app/src/main/java/io/dshandroid/ui/theme/BackupConfig.kt";
 // 1.9.2.5：WebDAV 云备份整个搬进 dsh-folk-cloud 插件；App 侧只剩它的客户端与补包桥。
-const SRC_CLOUD = "app/src/main/java/me/bmax/apatch/dsh/DshCloudBackup.kt";
-const SRC_CLOUD_APPDATA = "app/src/main/java/me/bmax/apatch/dsh/DshCloudAppData.kt";
-const SRC_FSBRIDGE = "app/src/main/java/me/bmax/apatch/dsh/DshFsBridge.kt";
+const SRC_CLOUD = "app/src/main/java/io/dshandroid/dsh/DshCloudBackup.kt";
+const SRC_CLOUD_APPDATA = "app/src/main/java/io/dshandroid/dsh/DshCloudAppData.kt";
+const SRC_FSBRIDGE = "app/src/main/java/io/dshandroid/dsh/DshFsBridge.kt";
 // SEED_PLUGINS / SEED_SPECS / SEED_MIN_VERSIONS 已搬到 DshRuntimeConstants.kt（同包纯搬家），
 // 所以「读源码断言这些常量」的地方要把两份拼起来。
-const SRC_RUNTIME = "app/src/main/java/me/bmax/apatch/dsh/DshRuntime.kt";
-const SRC_RUNTIME_CONSTS = "app/src/main/java/me/bmax/apatch/dsh/DshRuntimeConstants.kt";
-const SRC_WIZARD = "app/src/main/java/me/bmax/apatch/ui/screen/settings/BackupWizard.kt";
-const SRC_WIZARD_SCREEN = "app/src/main/java/me/bmax/apatch/ui/screen/settings/RestoreWizardScreen.kt";
-const SRC_WIZARD_MODEL = "app/src/main/java/me/bmax/apatch/dsh/DshImportWizard.kt";
-const SRC_APPDATA = "app/src/main/java/me/bmax/apatch/dsh/DshAppData.kt";
-const SRC_ARCHIVE = "app/src/main/java/me/bmax/apatch/dsh/DshBackupArchive.kt";
-const SRC_APPDATA_SNAPSHOT = "app/src/main/java/me/bmax/apatch/dsh/DshAppDataSnapshot.kt";
-const SRC_THEME_IO = "app/src/main/java/me/bmax/apatch/ui/theme/ThemeIO.kt";
+const SRC_RUNTIME = "app/src/main/java/io/dshandroid/dsh/DshRuntime.kt";
+const SRC_RUNTIME_CONSTS = "app/src/main/java/io/dshandroid/dsh/DshRuntimeConstants.kt";
+const SRC_WIZARD = "app/src/main/java/io/dshandroid/ui/screen/settings/BackupWizard.kt";
+const SRC_WIZARD_SCREEN = "app/src/main/java/io/dshandroid/ui/screen/settings/RestoreWizardScreen.kt";
+const SRC_WIZARD_MODEL = "app/src/main/java/io/dshandroid/dsh/DshImportWizard.kt";
+const SRC_APPDATA = "app/src/main/java/io/dshandroid/dsh/DshAppData.kt";
+const SRC_ARCHIVE = "app/src/main/java/io/dshandroid/dsh/DshBackupArchive.kt";
+const SRC_APPDATA_SNAPSHOT = "app/src/main/java/io/dshandroid/dsh/DshAppDataSnapshot.kt";
+const SRC_THEME_IO = "app/src/main/java/io/dshandroid/ui/theme/ThemeIO.kt";
 
 let n = 0;
 let bad = 0;
@@ -252,7 +252,7 @@ ok(confirmBody !== null && /卸载/.test(confirmBody[1]) && /pre-restore/.test(c
 
 console.log("─ 5. 云备份整个搬进 dsh-folk-cloud 插件，App 侧只剩它的前端");
 // WebDavUtils 已删：App 不再自己传/列/取。这条断言钉住「没人再引用它」。
-ok(!exists("app/src/main/java/me/bmax/apatch/util/WebDavUtils.kt"),
+ok(!exists("app/src/main/java/io/dshandroid/util/WebDavUtils.kt"),
   "WebDavUtils.kt 已删除（App 不再自建 WebDAV 客户端）");
 ok(!/WebDavUtils/.test(screen) && !/WebDavUtils/.test(content),
   "备份页不再引用 WebDavUtils");
@@ -397,13 +397,13 @@ ok(!/onOpenBackupLog/.test(content) && !/showBackupLog/.test(screen) &&
   "备份页不再单独放日志按钮，日志查看仍在原来的位置（WebDAV 对话框）");
 
 // 日志会随 bugreport 一起走，而且不能无限长大
-const logEvent = read("app/src/main/java/me/bmax/apatch/util/LogEvent.kt");
+const logEvent = read("app/src/main/java/io/dshandroid/util/LogEvent.kt");
 ok(/backup-log\.txt/.test(logEvent) && /backup_log\.log/.test(logEvent),
   "bugreport 里带上 backup-log.txt（应用自己的备份日志）");
 ok(/takeLast\(400\)/.test(logEvent), "只取最后 400 行，报告不会被日志撑爆");
 ok(/redactInPlace\(backupLogFile/.test(logEvent) || /backupLogFile/.test(logEvent),
   "备份日志也过脱敏流程");
-const logMgr = read("app/src/main/java/me/bmax/apatch/util/BackupLogManager.kt");
+const logMgr = read("app/src/main/java/io/dshandroid/util/BackupLogManager.kt");
 ok(/MAX_BYTES = 512L \* 1024L/.test(logMgr) && /rotateIfTooBig/.test(logMgr),
   "日志超过 512KB 就截断旧内容（每一步都记账，不轮转会无限长大）");
 
@@ -546,8 +546,8 @@ ok(/enabled = !dshBusy/.test(content) && /onInstallRescueCli/.test(content),
 console.log("─ 5k. 软件数据范围：config + dshfolk，设备/运行时状态与提权项不带");
 ok(/val PREFS_FILES = listOf\(PREFS_NAME, DshEnv\.PREF\)/.test(appData),
   "带两个设置文件：config 与 dshfolk（「服务就绪后自动打开页面」那批设置就在后者里）");
-ok(/KEY_AUTO_OPEN_WEBUI = "auto_open_webui_when_ready"/.test(read("app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt")) &&
-  /const val PREF = "dshfolk"/.test(read("app/src/main/java/me/bmax/apatch/dsh/DshEnv.kt")),
+ok(/KEY_AUTO_OPEN_WEBUI = "auto_open_webui_when_ready"/.test(read("app/src/main/java/io/dshandroid/dsh/DshEnv.kt")) &&
+  /const val PREF = "dshfolk"/.test(read("app/src/main/java/io/dshandroid/dsh/DshEnv.kt")),
   "那条设置确实住在 dshfolk 里（只带 config 的话，恢复后它不会回来）");
 for (const key of [
   "KEY_SEED_PLUGINS_DONE", "KEY_SEEDED_PLUGINS", "KEY_SEED_REPAIR_REV", "KEY_SEED_RUNTIME",
@@ -783,7 +783,7 @@ ok(/BackupScope\.BOTH_VAULT \|\| scope == BackupScope\.DSH_VAULT/.test(archive),
   "DSH_VAULT 也算含 vault（强制加密）");
 // 预装清单加入 dsh-folk-cloud，且用 github 规格安装（不发 npm）
 ok(/"dsh-folk-cloud"/.test(runtime) &&
-  /SEED_SPECS = mapOf\("dsh-folk-cloud" to "github:DSH-Folk\/dsh-folk-cloud"\)/.test(runtime),
+  /SEED_SPECS = mapOf\("dsh-folk-cloud" to "github:DSH\/dsh-folk-cloud"\)/.test(runtime),
   "SEED_PLUGINS 含 dsh-folk-cloud，用 github 规格安装");
 ok(/DshPluginRepo\.install\(\s*\n?\s*seedSpec\(pkg\)/.test(runtime),
   "预装用 seedSpec(pkg) 取安装规格（账本仍按包名记）");
@@ -900,7 +900,7 @@ console.log("\n\u2500 对齐 dsh-config-manager 0.1.64：凭据/会话/跨机路
     "ExportPlan.sessionLimit 是整数（数字输入取代固定档位 SessionPick）");
   ok(/fun pickSessions\(ctx: Context, limit: Int\)/.test(archive),
     "pickSessions 按整数 limit 挑会话（0=不带 / -1=全部 / N=取前 N）");
-  ok(/coerceIn\(0, sessionMax\)/.test(read("app/src/main/java/me/bmax/apatch/ui/screen/settings/BackupSettings.kt")),
+  ok(/coerceIn\(0, sessionMax\)/.test(read("app/src/main/java/io/dshandroid/ui/screen/settings/BackupSettings.kt")),
     "导出面板把会话数字夹在 [0, 本机会话数] —— 上限对应真实会话数（不再出现『只有 3 个却能选几十』）");
 }
 

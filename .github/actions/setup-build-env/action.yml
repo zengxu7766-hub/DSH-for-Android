@@ -1,5 +1,5 @@
 name: Setup Build Environment
-description: Install build dependencies for DSH-Folk (Java 21, Android SDK, Gradle)
+description: Install build dependencies for DSH (Java 21, Android SDK, Gradle)
 
 runs:
   using: composite

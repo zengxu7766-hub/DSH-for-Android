@@ -1,4 +1,4 @@
-# DSH-Folk 扩展开发指南
+# DSH 扩展开发指南
 
 > 面向第三方扩展开发者，本文所有接口签名与行为均以当前 `:ext-api` 源码为准。
 
@@ -19,7 +19,7 @@
 
 ## 1. 什么是扩展
 
-DSH-Folk 支持三类扩展形态，运行环境与能力边界各不相同：
+DSH 支持三类扩展形态，运行环境与能力边界各不相同：
 
 | 类型 | 运行位置 | 约束 | 主要用途 |
 |---|---|---|---|
@@ -42,7 +42,7 @@ DSH-Folk 支持三类扩展形态，运行环境与能力边界各不相同：
     assets/            # 可选，扩展私有资源
 ```
 
-`<filesDir>` 对应 `/data/user/0/top.funcun.dshfolk/files`，`<id>` 需匹配 `^[A-Za-z0-9._-]{1,64}$` 且不能为 `.` 或 `..`。
+`<filesDir>` 对应 `/data/user/0/io.dshandroid.app/files`，`<id>` 需匹配 `^[A-Za-z0-9._-]{1,64}$` 且不能为 `.` 或 `..`。
 
 ### Hello World
 
@@ -66,9 +66,9 @@ DSH-Folk 支持三类扩展形态，运行环境与能力边界各不相同：
 package com.example.hello
 
 import androidx.compose.material3.Text
-import me.bmax.apatch.dsh.ext.DshExtension
-import me.bmax.apatch.dsh.ext.DshExtensionHost
-import me.bmax.apatch.dsh.ext.ExtensionUiRegistry
+import io.dshandroid.dsh.ext.DshExtension
+import io.dshandroid.dsh.ext.DshExtensionHost
+import io.dshandroid.dsh.ext.ExtensionUiRegistry
 
 class HelloExtension : DshExtension {
     override fun onLoad(host: DshExtensionHost) {
@@ -109,7 +109,7 @@ class HelloExtension : DshExtension {
 
 ## 4. API 能力清单
 
-全部公共契约位于 `:ext-api` 模块（`me.bmax.apatch.dsh.ext`），仅依赖 Jetpack Compose 与 Kotlin Coroutines。
+全部公共契约位于 `:ext-api` 模块（`io.dshandroid.dsh.ext`），仅依赖 Jetpack Compose 与 Kotlin Coroutines。
 
 ### 4.1 入口与宿主句柄
 
@@ -206,9 +206,9 @@ ExtensionServiceRegistry.register(extensionId, RuntimeSeam::class.java, customIm
 
 ```kotlin
 // settings.gradle.kts
-includeBuild("../DSH-Folk") {
+includeBuild("../DSH") {
     dependencySubstitution {
-        substitute(module("me.bmax.apatch:ext-api")).using(project(":ext-api"))
+        substitute(module("io.dshandroid:ext-api")).using(project(":ext-api"))
     }
 }
 ```
@@ -221,13 +221,13 @@ $ANDROID_HOME/build-tools/<ver>/d8 --min-api 26 --lib <android.jar> --output out
 zip my-extension-1.0.0.dshx manifest.json classes.dex
 ```
 
-上架官方市场仓库 [dsh-folk-plugins](https://github.com/DSH-Folk/dsh-folk-plugins) 时，在 `index.json` 中填写 `downloadUrl`、`sha256` 与 `sizeBytes`。
+上架官方市场仓库 [dsh-folk-plugins](https://github.com/DSH/dsh-folk-plugins) 时，在 `index.json` 中填写 `downloadUrl`、`sha256` 与 `sizeBytes`。
 
 ---
 
 ## 7. 混淆与 R8 规则
 
-宿主 release 构建开启 `isMinifyEnabled` 与 `-repackageclasses`，`app/proguard-rules.pro` 已保留 `:ext-api`（`me.bmax.apatch.dsh.ext.**`）、`kotlin.**`、`kotlinx.coroutines.**`、`androidx.compose.**`、`androidx.lifecycle.**` 与 `androidx.activity.**`。
+宿主 release 构建开启 `isMinifyEnabled` 与 `-repackageclasses`，`app/proguard-rules.pro` 已保留 `:ext-api`（`io.dshandroid.dsh.ext.**`）、`kotlin.**`、`kotlinx.coroutines.**`、`androidx.compose.**`、`androidx.lifecycle.**` 与 `androidx.activity.**`。
 
 由于 debug 构建不混淆，发布扩展前**务必使用 release 或 alpha/beta 签名包实测**。
 
@@ -239,8 +239,8 @@ zip my-extension-1.0.0.dshx manifest.json classes.dex
 
 1. **逃生熔断文件**：在以下任一路径创建 `disable_extensions`（或 `.disable_extensions` / `disable_extensions.txt`），冷启动即跳过全部第三方扩展：
    - `<filesDir>/extensions/.disable_extensions`
-   - `Android/data/top.funcun.dshfolk/files/disable_extensions`
-   - `/sdcard/Download/DSH-Folk/.disable_extensions`
+   - `Android/data/io.dshandroid.app/files/disable_extensions`
+   - `/sdcard/Download/DSH/.disable_extensions`
 2. **连续崩溃 3 次自动熔断**：自动写入熔断标志文件。
 3. **独立崩溃恢复页**：提供「禁用全部扩展并重启」按钮，且该页面不加载任何扩展 UI。
 
