@@ -331,15 +331,31 @@ internal fun PermissionEntriesSection(
             )
         }
         if (bridgeEnabled) {
-            // 只在桥开着时给这条提示：关着桥还教人怎么调 CLI 是自相矛盾的
+            // 只在桥开着时给这条提示：关着桥还教人怎么调 CLI 是自相矛盾的。
+            // 单独一张卡片而不是挂在上面那张大卡下面：它是一段等宽长文本，跟分类行混在一起
+            // 会像乱码一样破坏整页节奏（用户报的就是这个）。卡片里有标题和一句说明，
+            // 读者先知道"这是什么"，再看命令列表就不会以为编码坏了。
             Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(CoreR.string.dsh_native_cli_hint),
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+            HubCard {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Text(
+                        text = stringResource(CoreR.string.dsh_native_cli_card_title),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        text = stringResource(CoreR.string.dsh_native_cli_card_summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(CoreR.string.dsh_native_cli_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }

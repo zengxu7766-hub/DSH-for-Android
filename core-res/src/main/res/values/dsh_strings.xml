@@ -883,6 +883,8 @@ This overwrites settings files and uninstalls plugins the snapshot does not cont
     <string name="dsh_native_cap_device">Device info</string>
     <string name="dsh_native_cap_device_desc">Model, Android version, ABI, battery level and charging state</string>
     <string name="dsh_native_need_notif_perm">Notification permission not granted — tap to grant</string>
+    <string name="dsh_native_cli_card_title">Command cheat sheet (inside the container)</string>
+    <string name="dsh_native_cli_card_summary">For the agent inside the container. Angle/square brackets mark parameter placeholders; slashes separate available subcommands.</string>
     <string name="dsh_native_cli_hint">Inside the container: dsh-native notify &lt;title&gt; [body] / toast / vibrate / clip / share / open / device / media / mic / camera / calendar / contacts / location / phone / sensors / network / volume / ringer / settings / usage / sms / caps / elevate</string>
     <string name="dsh_native_notif_channel_name">Agent notifications</string>
     <string name="dsh_native_notif_channel_desc">Notifications posted by the agent running inside the container</string>

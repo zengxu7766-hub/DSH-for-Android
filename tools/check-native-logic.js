@@ -1328,7 +1328,7 @@ const capsSrc = read("app/src/main/java/io/dshandroid/ui/screen/settings/Permiss
   // CLI 提示跟着能力列表走，而且只在桥开着时出现
   ok(/dsh_native_cli_hint/.test(hubSrc), "CLI 提示跟着能力列表搬走了");
   ok(!/dsh_native_cli_hint/.test(settingsSrc), "安全页上不再残留 CLI 提示");
-  ok(/if \(bridgeEnabled\) \{[\s\S]{0,300}?dsh_native_cli_hint/.test(hubSrc),
+  ok(/if \(bridgeEnabled\) \{[\s\S]{0,1200}?dsh_native_cli_hint/.test(hubSrc),
     "CLI 提示只在桥开着时出现（关着桥还教人怎么调 CLI，是自相矛盾的）");
 
   // 搜索框不许自动进入搜索态。

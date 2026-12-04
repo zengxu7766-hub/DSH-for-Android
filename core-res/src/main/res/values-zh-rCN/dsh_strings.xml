@@ -864,6 +864,8 @@
     <string name="dsh_native_cap_device">设备信息</string>
     <string name="dsh_native_cap_device_desc">型号、Android 版本、ABI、电量与充电状态</string>
     <string name="dsh_native_need_notif_perm">尚未授予通知权限，点这里授予</string>
+    <string name="dsh_native_cli_card_title">容器内命令速查</string>
+    <string name="dsh_native_cli_card_summary">下面给容器内 agent 用；尖括号与方括号是参数占位符，斜杠分隔的是可用子命令。</string>
     <string name="dsh_native_cli_hint">容器内：dsh-native notify &lt;标题&gt; [正文] / toast / vibrate / clip / share / open / device / media / mic / camera / calendar / contacts / location / phone / sensors / network / volume / ringer / settings / usage / sms / caps / elevate</string>
     <string name="dsh_native_notif_channel_name">Agent 通知</string>
     <string name="dsh_native_notif_channel_desc">容器内 agent 主动发出的通知</string>
